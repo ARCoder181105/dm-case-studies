@@ -171,14 +171,27 @@
   <div class="card" style="margin-top:20px">
     <h2>GeoGebra Interactive Applet – Graph Network</h2>
     <p style="font-size:12px;color:#777;margin-bottom:12px">Explore graph theory: node degree, connectivity, and shortest paths in an interactive GeoGebra environment.</p>
-    <div id="ggb-container">
-      <iframe scrolling="no" title="Graph Theory Traffic Model"
-        src="https://www.geogebra.org/material/iframe/id/yc5ujpr8/width/800/height/420/border/cccccc/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/false/ctl/false"
-        width="100%" height="420" style="border:0;display:block">
-      </iframe>
-    </div>
+    <div id="ggb-container" style="width:100%;height:440px;border:1px solid #ddd;border-radius:4px;overflow:hidden;"></div>
     <p style="font-size:11px;color:#999;margin-top:8px">GeoGebra applet: Interactive graph theory visualization for traffic network analysis.</p>
   </div>
+
+<script src="https://www.geogebra.org/apps/deployggb.js"></script>
+<script>
+  var ggbApp2 = new GGBApplet({
+    "appName": "graphing",
+    "id": "ggb2",
+    "material_id": "yc5ujpr8",
+    "width": 800,
+    "height": 440,
+    "showToolBar": false,
+    "showAlgebraInput": false,
+    "showMenuBar": false,
+    "enableShiftDragZoom": true,
+    "showResetIcon": true,
+    "borderColor": "#cccccc"
+  }, "ggb-container");
+  window.addEventListener("load", function() { ggbApp2.inject('ggb-container'); });
+</script>
 </div>
 
 <script>
