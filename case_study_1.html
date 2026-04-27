@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Study 1 – Optimal Route System | Roll No. 5</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff; color: #111; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+  header { background: #111; color: #fff; padding: 18px 32px; display: flex; align-items: center; gap: 16px; }
+  .badge { background: #fff; color: #111; font-size: 10px; font-weight: 700; padding: 2px 10px; border-radius: 2px; letter-spacing: 1px; text-transform: uppercase; }
+  header h1 { font-size: 17px; font-weight: 600; }
+  header p { font-size: 12px; color: #aaa; margin-top: 2px; }
+  .meta { margin-left: auto; text-align: right; font-size: 12px; color: #aaa; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+  .grid { display: grid; grid-template-columns: 330px 1fr; gap: 20px; }
+
+  .card { border: 1px solid #ddd; border-radius: 6px; padding: 18px; }
+  .card h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #333; margin-bottom: 14px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+
+  label { font-size: 12px; color: #555; display: block; margin-bottom: 4px; margin-top: 11px; }
+  select, input[type=text], input[type=number] { width: 100%; border: 1px solid #ccc; border-radius: 4px; color: #111; background: #fff; padding: 8px 10px; font-size: 13px; outline: none; }
+  select:focus, input:focus { border-color: #111; }
+  button { width: 100%; margin-top: 12px; padding: 9px; background: #111; color: #fff; border: none; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  button:hover { background: #333; }
+  button.secondary { background: #fff; color: #111; border: 1px solid #ccc; font-weight: 400; }
+  button.secondary:hover { border-color: #111; background: #f5f5f5; }
+
+  #canvas { width: 100%; border-radius: 4px; border: 1px solid #eee; display: block; background: #fafafa; }
+
+  #result { margin-top: 14px; padding: 12px 14px; border-radius: 4px; border: 1px solid #ccc; font-size: 13px; display: none; background: #f9f9f9; }
+  #result.show { display: block; }
+  #result .path { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  #result .dist { color: #111; }
+
+  .edge-list { max-height: 150px; overflow-y: auto; margin-top: 6px; }
+  .edge-item { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 4px 6px; border-bottom: 1px solid #f0f0f0; }
+  .edge-item button { width: auto; margin: 0; padding: 1px 7px; font-size: 11px; background: #fff; color: #c00; border: 1px solid #ccc; border-radius: 3px; }
+  .edge-item button:hover { background: #fee; border-color: #c00; }
+
+  .theory p { font-size: 12px; color: #555; line-height: 1.7; margin-bottom: 8px; }
+  .theory code { background: #f0f0f0; padding: 1px 5px; border-radius: 2px; font-size: 11px; color: #111; }
+
+  #steps { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+  #steps th { background: #f0f0f0; padding: 7px 10px; text-align: left; color: #555; border: 1px solid #ddd; }
+  #steps td { padding: 6px 10px; border: 1px solid #eee; }
+  #steps tr.highlight td { background: #f0f0f0; font-weight: 600; }
+
+  #ggb-container { width: 100%; height: 420px; border-radius: 4px; overflow: hidden; border: 1px solid #ddd; }
+
+  .nav-back { display: inline-flex; align-items: center; gap: 6px; color: #666; font-size: 13px; text-decoration: none; margin-bottom: 18px; }
+  .nav-back:hover { color: #111; }
+  hr { border: none; border-top: 1px solid #eee; margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+      <span class="badge">Q1 (a)</span>
+      <h1>Optimal Route System – Shortest Path</h1>
+    </div>
+    <p>Discrete Mathematics – PCC-203-COM &nbsp;|&nbsp; Dijkstra's Algorithm</p>
+  </div>
+  <div class="meta"><strong style="color:#fff">Aditya Rana</strong> &nbsp;|&nbsp; Roll No. <strong style="color:#fff">5</strong><br>Div. B &nbsp;|&nbsp; S.E. Comp Engg</div>
+</header>
+
+<div class="container">
+  <a href="index.html" class="nav-back">← Back to Index</a>
+
+  <div class="card" style="margin-bottom:20px">
+    <h2>Problem Statement</h2>
+    <p style="font-size:13px;color:#555;line-height:1.7">
+      Design an optimal route system to minimize travel time between locations. Given a weighted directed graph representing a city road network, find the shortest path between any two locations using <strong>Dijkstra's Algorithm</strong>. Applications include GPS navigation, logistics, and urban planning.
+    </p>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Graph Builder</h2>
+
+        <label>Add Node (Location Name)</label>
+        <div style="display:flex;gap:7px">
+          <input id="node-name" type="text" placeholder="e.g. Mumbai" style="flex:1">
+          <button onclick="addNode()" style="width:auto;padding:8px 13px;margin-top:0">+</button>
+        </div>
+
+        <label>Add Edge</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+          <select id="edge-from"></select>
+          <select id="edge-to"></select>
+        </div>
+        <input id="edge-weight" type="number" placeholder="Travel time (minutes)" min="1" style="margin-top:7px">
+        <button onclick="addEdge()" class="secondary">Add Edge</button>
+
+        <div class="edge-list" id="edge-list" style="margin-top:8px"></div>
+
+        <hr>
+
+        <label>Find Shortest Path From</label>
+        <select id="src"></select>
+        <label>To</label>
+        <select id="dst"></select>
+        <button onclick="runDijkstra()">Run Dijkstra's Algorithm</button>
+        <button onclick="resetGraph()" class="secondary" style="margin-top:7px">Reset Graph</button>
+
+        <div id="result"></div>
+      </div>
+
+      <div class="card theory" style="margin-top:16px">
+        <h2>Algorithm Overview</h2>
+        <p>Dijkstra's algorithm finds the shortest path in a weighted graph with non-negative edge weights.</p>
+        <p><strong>Steps:</strong><br>
+          1. Initialize: <code>dist[src]=0</code>, all others <code>∞</code><br>
+          2. Use a priority queue (min-heap)<br>
+          3. Relax: <code>dist[v] = min(dist[v], dist[u]+w)</code><br>
+          4. Repeat until destination reached
+        </p>
+        <p><strong>Time Complexity:</strong> <code>O((V + E) log V)</code></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="padding:14px">
+        <h2>Graph Visualization</h2>
+        <canvas id="canvas" height="370"></canvas>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h2>Algorithm Steps</h2>
+        <div style="overflow-x:auto">
+          <table id="steps">
+            <thead><tr><th>Step</th><th>Current Node</th><th>Visited</th><th>Distance Updates</th></tr></thead>
+            <tbody id="steps-body"><tr><td colspan="4" style="color:#aaa;text-align:center;padding:18px">Run the algorithm to see steps</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2>GeoGebra Interactive Applet – Weighted Graph &amp; Shortest Path</h2>
+    <p style="font-size:12px;color:#777;margin-bottom:12px">Demonstrates graph traversal and shortest path visualization using GeoGebra's built-in graph tools.</p>
+    <div id="ggb-container">
+      <iframe scrolling="no" title="Dijkstra Shortest Path"
+        src="https://www.geogebra.org/material/iframe/id/mdypkqyj/width/800/height/400/border/cccccc/sfsb/true/smb/false/stb/false/stbh/false/ai/false/asb/false/sri/false/rc/false/ld/false/sdz/false/ctl/false"
+        width="100%" height="420" style="border:0;display:block">
+      </iframe>
+    </div>
+    <p style="font-size:11px;color:#999;margin-top:8px">GeoGebra applet: Weighted graph with shortest path visualization. Interact to explore different paths.</p>
+  </div>
+</div>
+
+<script>
+let nodes = {}, edges = [], nodeIds = 0;
+let shortestPath = [];
+
+function loadDefaults() {
+  const locs = ['Mumbai','Pune','Nashik','Solapur','Kolhapur','Nagpur'];
+  const coords = [[100,80],[260,200],[180,60],[340,280],[160,300],[420,80]];
+  locs.forEach((n,i) => addNodeRaw(n, coords[i][0], coords[i][1]));
+  [['Mumbai','Pune',150],['Mumbai','Nashik',170],['Pune','Solapur',250],
+   ['Pune','Kolhapur',230],['Nashik','Nagpur',310],['Solapur','Nagpur',280],
+   ['Pune','Nagpur',390],['Kolhapur','Solapur',190]
+  ].forEach(([f,t,w]) => addEdgeRaw(f,t,w));
+  refreshSelects(); draw();
+}
+
+function addNodeRaw(name, x, y) {
+  if (nodes[name]) return;
+  nodes[name] = { x, y, id: nodeIds++ };
+}
+function addEdgeRaw(from, to, weight) {
+  if (edges.find(e => e.from===from && e.to===to)) return;
+  edges.push({ from, to, weight });
+}
+function addNode() {
+  const name = document.getElementById('node-name').value.trim();
+  if (!name) return alert('Enter a location name.');
+  if (nodes[name]) return alert('Node already exists.');
+  const cnt = Object.keys(nodes).length;
+  const angle = (cnt * 2.5) % (2*Math.PI);
+  addNodeRaw(name, 230 + 130*Math.cos(angle), 190 + 130*Math.sin(angle));
+  document.getElementById('node-name').value = '';
+  refreshSelects(); draw();
+}
+function addEdge() {
+  const from = document.getElementById('edge-from').value;
+  const to = document.getElementById('edge-to').value;
+  const w = parseInt(document.getElementById('edge-weight').value);
+  if (!from || !to || from===to) return alert('Select two different nodes.');
+  if (!w || w<1) return alert('Enter a valid weight.');
+  addEdgeRaw(from, to, w);
+  document.getElementById('edge-weight').value = '';
+  renderEdgeList(); draw();
+}
+function removeEdge(i) { edges.splice(i,1); renderEdgeList(); draw(); }
+function resetGraph() {
+  nodes={}; edges=[]; nodeIds=0; shortestPath=[];
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('steps-body').innerHTML='<tr><td colspan="4" style="color:#aaa;text-align:center;padding:18px">Run the algorithm to see steps</td></tr>';
+  loadDefaults();
+}
+function refreshSelects() {
+  ['edge-from','edge-to','src','dst'].forEach(id => {
+    const s = document.getElementById(id), prev = s.value;
+    s.innerHTML = Object.keys(nodes).map(n=>`<option value="${n}">${n}</option>`).join('');
+    if (nodes[prev]) s.value = prev;
+  });
+  renderEdgeList();
+}
+function renderEdgeList() {
+  document.getElementById('edge-list').innerHTML = edges.map((e,i) =>
+    `<div class="edge-item"><span>${e.from} → ${e.to}</span><span style="color:#555">${e.weight} min</span>
+     <button onclick="removeEdge(${i})">✕</button></div>`
+  ).join('') || '<p style="color:#aaa;font-size:12px;padding:6px">No edges added</p>';
+}
+
+function runDijkstra() {
+  const src = document.getElementById('src').value;
+  const dst = document.getElementById('dst').value;
+  if (!src||!dst) return alert('Select source and destination.');
+  if (src===dst) return alert('Source and destination are the same.');
+
+  const nodeNames = Object.keys(nodes);
+  const dist={}, prev={}, visited=new Set(), steps=[];
+  nodeNames.forEach(n => { dist[n]=Infinity; prev[n]=null; });
+  dist[src]=0;
+  const pq=[[0,src]];
+
+  while (pq.length) {
+    pq.sort((a,b)=>a[0]-b[0]);
+    const [d, u] = pq.shift();
+    if (visited.has(u)) continue;
+    visited.add(u);
+    const updates=[];
+    for (const e of edges.filter(e=>e.from===u)) {
+      const nd = d+e.weight;
+      if (nd<dist[e.to]) { dist[e.to]=nd; prev[e.to]=u; pq.push([nd,e.to]); updates.push(`${e.to}: ${nd}`); }
+    }
+    steps.push({step:visited.size, current:u, visited:[...visited].join(', '), updates:updates.join(' | ')||'—'});
+    if (u===dst) break;
+  }
+
+  const path=[]; let cur=dst;
+  while (cur) { path.unshift(cur); cur=prev[cur]; }
+  shortestPath = (path[0]===src) ? path : [];
+
+  const resultDiv = document.getElementById('result');
+  if (!shortestPath.length || dist[dst]===Infinity) {
+    resultDiv.innerHTML = `<div style="color:#c00">No path found from <b>${src}</b> to <b>${dst}</b></div>`;
+  } else {
+    resultDiv.innerHTML = `
+      <div class="path">Path: ${shortestPath.join(' → ')}</div>
+      <div class="dist">Shortest Distance: <strong>${dist[dst]} minutes</strong></div>`;
+  }
+  resultDiv.classList.add('show');
+
+  document.getElementById('steps-body').innerHTML = steps.map(s =>
+    `<tr class="${s.current===dst?'highlight':''}">
+      <td>${s.step}</td><td><strong>${s.current}</strong></td>
+      <td style="color:#888;font-size:11px">${s.visited}</td>
+      <td>${s.updates}</td>
+    </tr>`
+  ).join('');
+  draw(shortestPath);
+}
+
+// Canvas
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function draw(path=[]) {
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const nms=Object.keys(nodes);
+  if (!nms.length) return;
+
+  const xs=nms.map(n=>nodes[n].x), ys=nms.map(n=>nodes[n].y);
+  const minX=Math.min(...xs), maxX=Math.max(...xs);
+  const minY=Math.min(...ys), maxY=Math.max(...ys);
+  const pad=55, scale=Math.min((W-pad*2)/(maxX-minX||1),(H-pad*2)/(maxY-minY||1));
+  const offX=pad+((W-pad*2)-(maxX-minX)*scale)/2;
+  const offY=pad+((H-pad*2)-(maxY-minY)*scale)/2;
+  const px=n=>offX+(nodes[n].x-minX)*scale;
+  const py=n=>offY+(nodes[n].y-minY)*scale;
+
+  edges.forEach(e => {
+    const inPath = path.length>1 && path.some((p,i)=>i<path.length-1&&p===e.from&&path[i+1]===e.to);
+    const ax=px(e.to), ay=py(e.to), bx=px(e.from), by=py(e.from);
+    ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(ax,ay);
+    ctx.strokeStyle = inPath ? '#111' : '#ccc';
+    ctx.lineWidth = inPath ? 2.5 : 1.5;
+    ctx.stroke();
+
+    // arrowhead
+    const angle=Math.atan2(ay-by,ax-bx), r=16;
+    ctx.beginPath();
+    ctx.moveTo(ax-r*Math.cos(angle), ay-r*Math.sin(angle));
+    ctx.lineTo(ax-r*Math.cos(angle)-7*Math.cos(angle-.4), ay-r*Math.sin(angle)-7*Math.sin(angle-.4));
+    ctx.lineTo(ax-r*Math.cos(angle)-7*Math.cos(angle+.4), ay-r*Math.sin(angle)-7*Math.sin(angle+.4));
+    ctx.closePath();
+    ctx.fillStyle = inPath ? '#111' : '#bbb';
+    ctx.fill();
+
+    const mx=(px(e.from)+px(e.to))/2, my=(py(e.from)+py(e.to))/2;
+    ctx.fillStyle = inPath ? '#111' : '#999';
+    ctx.font='11px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText(e.weight, mx+4, my-6);
+  });
+
+  nms.forEach(n => {
+    const x=px(n), y=py(n), inPath=path.includes(n);
+    const isStart=path[0]===n, isEnd=path[path.length-1]===n;
+    ctx.beginPath(); ctx.arc(x,y,15,0,Math.PI*2);
+    ctx.fillStyle = isStart ? '#111' : isEnd ? '#555' : inPath ? '#333' : '#fff';
+    ctx.fill();
+    ctx.strokeStyle = '#111'; ctx.lineWidth = inPath?2.5:1.5; ctx.stroke();
+    ctx.fillStyle = inPath ? '#fff' : '#111';
+    ctx.font='bold 9px Segoe UI'; ctx.textAlign='center';
+    ctx.fillText(n.slice(0,3), x, y+3);
+  });
+}
+
+function resizeCanvas() { canvas.width=canvas.offsetWidth; canvas.height=370; draw(shortestPath); }
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('load', () => { loadDefaults(); setTimeout(resizeCanvas,100); });
+</script>
+</body>
+</html>

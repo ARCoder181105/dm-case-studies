@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCE II – Case Studies | Roll No. 5</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fff; color: #111; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 20px; }
+
+  .header { text-align: center; margin-bottom: 40px; border-bottom: 2px solid #111; padding-bottom: 28px; width: 100%; max-width: 860px; }
+  .header .subtitle { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+  .header h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  .header p { color: #555; font-size: 14px; }
+
+  .info-row { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  .info-chip { border: 1px solid #bbb; border-radius: 4px; padding: 4px 12px; font-size: 12px; color: #555; }
+  .info-chip strong { color: #111; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; max-width: 860px; width: 100%; }
+
+  .cs-card { border: 1px solid #bbb; border-radius: 6px; padding: 28px; text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s; display: block; }
+  .cs-card:hover { border-color: #111; box-shadow: 4px 4px 0 #111; }
+
+  .q-badge { display: inline-block; background: #111; color: #fff; border-radius: 3px; padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; }
+
+  .cs-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .cs-card p { font-size: 13px; color: #555; line-height: 1.7; margin-bottom: 16px; }
+
+  .tags { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tag { border: 1px solid #ccc; border-radius: 3px; padding: 2px 9px; font-size: 11px; color: #666; }
+
+  .open-btn { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 4px; font-size: 13px; font-weight: 600; background: #111; color: #fff; }
+
+  footer { margin-top: 40px; text-align: center; font-size: 12px; color: #999; max-width: 860px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="subtitle">Savitribai Phule Pune University · CEGP011130 · College Code: 4022</div>
+  <h1>CCE II – Case Studies</h1>
+  <p>Discrete Mathematics (PCC-203-COM) &nbsp;·&nbsp; Army Institute of Technology</p>
+  <div class="info-row">
+    <div class="info-chip">Name: <strong>Aditya Rana</strong></div>
+    <div class="info-chip">Roll No. <strong>5</strong></div>
+    <div class="info-chip">Division <strong>B</strong></div>
+    <div class="info-chip">S.E. Computer Engineering <strong>2024 Pattern</strong></div>
+    <div class="info-chip">Sem <strong>IV 2025–26</strong></div>
+    <div class="info-chip">Max Marks <strong>20</strong></div>
+  </div>
+</div>
+
+<div class="cards">
+  <a href="case_study_1.html" class="cs-card">
+    <div class="q-badge">Q1 (a) · Roll No 1–10</div>
+    <h2>Optimal Route System</h2>
+    <p>Design a shortest-path route system to minimize travel time between city locations using Dijkstra's Algorithm on a weighted directed graph.</p>
+    <div class="tags">
+      <span class="tag">Dijkstra's Algorithm</span>
+      <span class="tag">Weighted Graph</span>
+      <span class="tag">Shortest Path</span>
+      <span class="tag">Priority Queue</span>
+      <span class="tag">O((V+E) log V)</span>
+    </div>
+    <div class="open-btn">Open Case Study 1 <span>→</span></div>
+  </a>
+
+  <a href="case_study_2.html" class="cs-card">
+    <div class="q-badge">Q2 (a) · Roll No 1–10</div>
+    <h2>Traffic Congestion Prediction</h2>
+    <p>Model real-time traffic congestion using graph centrality measures. Identify bottleneck intersections and predict congestion levels by time of day.</p>
+    <div class="tags">
+      <span class="tag">Graph Models</span>
+      <span class="tag">Betweenness Centrality</span>
+      <span class="tag">Real-Time Simulation</span>
+      <span class="tag">Degree Centrality</span>
+      <span class="tag">BFS</span>
+    </div>
+    <div class="open-btn">Open Case Study 2 <span>→</span></div>
+  </a>
+</div>
+
+<footer>
+  <p>Submitted on or before 28 Apr 2026 &nbsp;·&nbsp; HTML + JavaScript with embedded GeoGebra applet</p>
+</footer>
+
+</body>
+</html>
