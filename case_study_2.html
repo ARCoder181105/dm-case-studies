@@ -3,23 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Case Study 2 – Traffic Congestion Prediction | Roll No. 5</title>
+<title>Case Study 2 - Traffic Congestion Prediction | Roll No. 5</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #fff; color: #111; font-family: 'Segoe UI', system-ui, sans-serif; }
-
   header { background: #111; color: #fff; padding: 18px 32px; display: flex; align-items: center; gap: 16px; }
   .badge { background: #fff; color: #111; font-size: 10px; font-weight: 700; padding: 2px 10px; border-radius: 2px; letter-spacing: 1px; text-transform: uppercase; }
   header h1 { font-size: 17px; font-weight: 600; }
   header p { font-size: 12px; color: #aaa; margin-top: 2px; }
   .meta { margin-left: auto; text-align: right; font-size: 12px; color: #aaa; }
-
   .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
   .grid { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
-
   .card { border: 1px solid #ddd; border-radius: 6px; padding: 18px; }
   .card h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #333; margin-bottom: 14px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
-
   label { font-size: 12px; color: #555; display: block; margin-bottom: 4px; margin-top: 11px; }
   select, input { width: 100%; border: 1px solid #ccc; border-radius: 4px; color: #111; background: #fff; padding: 8px 10px; font-size: 13px; outline: none; }
   select:focus, input:focus { border-color: #111; }
@@ -27,64 +23,52 @@
   button:hover { background: #333; }
   button.secondary { background: #fff; color: #111; border: 1px solid #ccc; font-weight: 400; }
   button.secondary:hover { border-color: #111; }
-
-  #canvas { width: 100%; border-radius: 4px; border: 1px solid #eee; display: block; background: #fafafa; }
-
+  #trafficCanvas { width: 100%; border-radius: 4px; border: 1px solid #eee; display: block; background: #fafafa; }
   .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; color: #555; }
   .legend-item { display: flex; align-items: center; gap: 6px; }
   .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #999; }
-
   .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 14px; }
   .stat-box { border: 1px solid #ddd; border-radius: 6px; padding: 12px; text-align: center; }
   .stat-val { font-size: 22px; font-weight: 700; }
   .stat-lbl { font-size: 11px; color: #888; margin-top: 2px; }
-
   #road-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   #road-table th { background: #f5f5f5; padding: 7px 10px; text-align: left; color: #555; border: 1px solid #ddd; }
   #road-table td { padding: 6px 10px; border: 1px solid #eee; }
-
   .status-badge { padding: 2px 8px; border-radius: 2px; font-size: 11px; font-weight: 600; border: 1px solid; }
-  .free      { border-color: #bbb; color: #444; background: #f5f5f5; }
-  .moderate  { border-color: #999; color: #222; background: #e8e8e8; }
-  .heavy     { border-color: #666; color: #111; background: #d5d5d5; }
-  .congested { border-color: #111; color: #fff;  background: #111; }
-
+  .free { border-color: #bbb; color: #444; background: #f5f5f5; }
+  .moderate { border-color: #999; color: #222; background: #e8e8e8; }
+  .heavy { border-color: #666; color: #111; background: #d5d5d5; }
+  .congested { border-color: #111; color: #fff; background: #111; }
   .slider-row { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
   .slider-row input[type=range] { flex:1; padding:0; cursor:pointer; }
   .slider-val { min-width:28px; text-align:right; font-size:13px; font-weight:600; }
-
   .prediction-box { margin-top: 14px; padding: 13px 14px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; line-height: 1.7; background: #fafafa; }
-
-  #ggb-container { width:100%; height:420px; border-radius:4px; overflow:hidden; border:1px solid #ddd; }
-
+  #ggb-container { width: 100%; height: 440px; border-radius: 4px; overflow: hidden; border: 1px solid #ddd; background: #f8f8f8; position: relative; }
+  #ggb-status { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #999; background: rgba(255,255,255,0.9); padding: 4px 12px; border-radius: 3px; pointer-events: none; }
   .nav-back { display:inline-flex; align-items:center; gap:6px; color:#666; font-size:13px; text-decoration:none; margin-bottom:18px; }
   .nav-back:hover { color:#111; }
-
   .live-dot { width:7px; height:7px; border-radius:50%; background:#111; animation:blink 1.4s infinite; display:inline-block; margin-right:5px; }
   @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
 </style>
 </head>
 <body>
-
 <header>
   <div>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
       <span class="badge">Q2 (a)</span>
-      <h1>Traffic Congestion Prediction – Graph Models</h1>
+      <h1>Traffic Congestion Prediction - Graph Models</h1>
     </div>
-    <p>Discrete Mathematics – PCC-203-COM &nbsp;|&nbsp; Real-Time Graph Analysis</p>
+    <p>Discrete Mathematics - PCC-203-COM &nbsp;|&nbsp; Real-Time Graph Analysis</p>
   </div>
   <div class="meta"><strong style="color:#fff">Aditya Rana</strong> &nbsp;|&nbsp; Roll No. <strong style="color:#fff">5</strong><br>Div. B &nbsp;|&nbsp; S.E. Comp Engg</div>
 </header>
 
 <div class="container">
-  <a href="index.html" class="nav-back">← Back to Index</a>
+  <a href="index.html" class="nav-back">&larr; Back to Index</a>
 
   <div class="card" style="margin-bottom:20px">
     <h2>Problem Statement</h2>
-    <p style="font-size:13px;color:#555;line-height:1.7">
-      Model a city road network as a weighted graph where nodes represent intersections and edges represent roads. Predict traffic congestion levels using <strong>graph centrality measures</strong> (betweenness centrality, degree centrality) and simulate real-time traffic flow. Identify bottleneck intersections and congested routes.
-    </p>
+    <p style="font-size:13px;color:#555;line-height:1.7">Model a city road network as a weighted graph where nodes represent intersections and edges represent roads. Predict traffic congestion levels using <strong>graph centrality measures</strong> (betweenness centrality, degree centrality) and simulate real-time traffic flow. Identify bottleneck intersections and congested routes.</p>
   </div>
 
   <div class="grid">
@@ -92,38 +76,32 @@
       <div class="card">
         <h2>Traffic Simulation Controls</h2>
         <p style="font-size:12px;color:#555;margin-bottom:10px"><span class="live-dot"></span>Simulation active</p>
-
         <label>Time of Day</label>
         <select id="time-of-day" onchange="simulate()">
-          <option value="morning">Morning Rush (8–10 AM)</option>
-          <option value="afternoon" selected>Afternoon (12–2 PM)</option>
-          <option value="evening">Evening Rush (5–7 PM)</option>
-          <option value="night">Night (10 PM–6 AM)</option>
+          <option value="morning">Morning Rush (8-10 AM)</option>
+          <option value="afternoon" selected>Afternoon (12-2 PM)</option>
+          <option value="evening">Evening Rush (5-7 PM)</option>
+          <option value="night">Night (10 PM-6 AM)</option>
         </select>
-
         <label>Weather Condition</label>
         <select id="weather" onchange="simulate()">
           <option value="clear">Clear</option>
           <option value="rain">Rain</option>
           <option value="fog">Fog</option>
         </select>
-
-        <label>Traffic Volume (1–10)</label>
+        <label>Traffic Volume (1-10)</label>
         <div class="slider-row">
           <input type="range" id="volume" min="1" max="10" value="5" oninput="updateSlider(this);simulate()">
           <span class="slider-val" id="volume-val">5</span>
         </div>
-
-        <label>Road Capacity (lanes factor 1–5)</label>
+        <label>Road Capacity (lanes factor 1-5)</label>
         <div class="slider-row">
           <input type="range" id="capacity" min="1" max="5" value="3" oninput="updateSlider(this);simulate()">
           <span class="slider-val" id="capacity-val">3</span>
         </div>
-
         <button onclick="simulate()">Re-Simulate</button>
-        <button onclick="autoSimulate()" class="secondary" id="auto-btn">▶ Auto-Simulate</button>
+        <button onclick="autoSimulate()" class="secondary" id="auto-btn">&#9654; Auto-Simulate</button>
       </div>
-
       <div class="card" style="margin-top:16px">
         <h2>Graph Concepts Used</h2>
         <p style="font-size:12px;color:#555;line-height:1.8">
@@ -135,7 +113,6 @@
         </p>
       </div>
     </div>
-
     <div>
       <div class="card" style="padding:14px">
         <h2>City Road Network</h2>
@@ -145,15 +122,13 @@
           <div class="legend-item"><div class="dot" style="background:#777"></div>Heavy</div>
           <div class="legend-item"><div class="dot" style="background:#111"></div>Congested</div>
         </div>
-        <canvas id="canvas" height="330"></canvas>
+        <canvas id="trafficCanvas" height="330"></canvas>
       </div>
-
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-val" id="s-congested">0</div><div class="stat-lbl">Congested Roads</div></div>
         <div class="stat-box"><div class="stat-val" id="s-free">0</div><div class="stat-lbl">Free Roads</div></div>
-        <div class="stat-box"><div class="stat-val" id="s-bottleneck" style="font-size:14px">—</div><div class="stat-lbl">Top Bottleneck</div></div>
+        <div class="stat-box"><div class="stat-val" id="s-bottleneck" style="font-size:14px">--</div><div class="stat-lbl">Top Bottleneck</div></div>
       </div>
-
       <div class="prediction-box" id="prediction">Run simulation to see congestion prediction.</div>
     </div>
   </div>
@@ -169,46 +144,140 @@
   </div>
 
   <div class="card" style="margin-top:20px">
-    <h2>GeoGebra Interactive Applet – Graph Network</h2>
-    <p style="font-size:12px;color:#777;margin-bottom:12px">Explore graph theory: node degree, connectivity, and shortest paths in an interactive GeoGebra environment.</p>
-    <div id="ggb-container" style="width:100%;height:440px;border:1px solid #ddd;border-radius:4px;overflow:hidden;"></div>
-    <p style="font-size:11px;color:#999;margin-top:8px">GeoGebra applet: Interactive graph theory visualization for traffic network analysis.</p>
+    <h2>GeoGebra Interactive Applet - Graph Network</h2>
+    <p style="font-size:12px;color:#777;margin-bottom:12px">Interactive city traffic graph in GeoGebra. Edge thickness &amp; colour reflect <strong>live congestion levels</strong> from the simulation above &mdash; click Re-Simulate or move the sliders to update. Red = current bottleneck node.</p>
+    <div id="ggb-container">
+      <div id="ggb-status">Loading GeoGebra...</div>
+    </div>
+    <p style="font-size:11px;color:#999;margin-top:8px">GeoGebra Geometry applet - City road network with centrality analysis. Constructed programmatically via API.</p>
   </div>
+</div>
 
 <script src="https://www.geogebra.org/apps/deployggb.js"></script>
 <script>
-  var ggbApp2 = new GGBApplet({
-    "appName": "graphing",
-    "id": "ggb2",
-    "material_id": "yc5ujpr8",
-    "width": 800,
-    "height": 440,
-    "showToolBar": false,
-    "showAlgebraInput": false,
-    "showMenuBar": false,
-    "enableShiftDragZoom": true,
-    "showResetIcon": true,
-    "borderColor": "#cccccc"
-  }, "ggb-container");
-  window.addEventListener("load", function() { ggbApp2.inject('ggb-container'); });
+var ggb2Done = false;
+
+function initGgb2(api) {
+  if (ggb2Done || !api || typeof api.evalCommand !== 'function') return;
+  ggb2Done = true;
+  var statusEl = document.getElementById('ggb-status');
+  if (statusEl) statusEl.style.display = 'none';
+
+  // Set coordinate system to fit our graph (x: 0-11, y: -1-11)
+  api.setCoordSystem(-1, 12, -1.5, 11.5);
+  api.setAxesVisible(false, false);
+  api.setGridVisible(false);
+
+  // Create nodes
+  var nodeDefs = [
+    ['Ce','Central',5,4.5], ['NH','North Hub',5,9], ['SH','South Hub',5,0],
+    ['EG','East Gate',8,4.5], ['WG','West Gate',2,4.5],
+    ['NE','NE Corner',8,8], ['NW','NW Corner',2,8],
+    ['SE','SE Corner',8,1], ['SW','SW Corner',2,1],
+    ['Ai','Airport',10,7], ['St','Station',0,2]
+  ];
+  nodeDefs.forEach(function(n) {
+    api.evalCommand(n[0] + ' = (' + n[2] + ', ' + n[3] + ')');
+  });
+
+  // Create edges
+  var edgePairs = [
+    ['Ce','NH'],['Ce','SH'],['Ce','EG'],['Ce','WG'],
+    ['NH','NE'],['NH','NW'],['SH','SE'],['SH','SW'],
+    ['EG','NE'],['EG','SE'],['WG','NW'],['WG','SW'],
+    ['NE','Ai'],['SW','St'],['NH','Ce'],['EG','Ce']
+  ];
+  edgePairs.forEach(function(e, i) {
+    api.evalCommand('eg' + i + ' = Segment(' + e[0] + ', ' + e[1] + ')');
+  });
+
+  // Style all nodes
+  nodeDefs.forEach(function(n) {
+    var isCentral = (n[0] === 'Ce');
+    api.setPointSize(n[0], isCentral ? 9 : 6);
+    api.setColor(n[0], isCentral ? 200 : 60, 0, 0);
+    api.setLabelStyle(n[0], 3);
+    api.setCaption(n[0], n[1]);
+    api.setLabelVisible(n[0], true);
+  });
+
+  // Label visibility off for all edges
+  for (var ei = 0; ei < 16; ei++) api.setLabelVisible('eg'+ei, false);
+
+  api.refreshViews();
+  // Apply initial congestion colours (all zero at start = grey)
+  updateGgbCongestion(edgeStates, 'Central');
+}
+
+// Node name -> GeoGebra point ID
+var GGB2_PT = {
+  'Central':'Ce','North Hub':'NH','South Hub':'SH',
+  'East Gate':'EG','West Gate':'WG','NE Corner':'NE',
+  'NW Corner':'NW','SE Corner':'SE','SW Corner':'SW',
+  'Airport':'Ai','Station':'St'
+};
+// BASE_EDGES index i -> GeoGebra segment 'eg'+i (order matches exactly)
+
+function updateGgbCongestion(states, bottleneck) {
+  var api = window.ggb2;
+  if (!api || typeof api.setColor !== 'function') return;
+
+  // Colour each edge by congestion level
+  states.forEach(function(e, i) {
+    var c = e.congestion;
+    var r, g, b, thick;
+    if (c < 0.4)       { r=180; g=180; b=180; thick=2; }  // free  - light grey
+    else if (c < 0.65) { r=110; g=110; b=110; thick=3; }  // moderate
+    else if (c < 0.85) { r=40;  g=40;  b=40;  thick=5; }  // heavy
+    else               { r=0;   g=0;   b=0;   thick=7; }  // congested - black
+    api.setColor('eg'+i, r, g, b);
+    api.setLineThickness('eg'+i, thick);
+  });
+
+  // Reset all nodes to dark, then highlight bottleneck red
+  Object.keys(GGB2_PT).forEach(function(name) {
+    var gid = GGB2_PT[name];
+    api.setColor(gid, 60, 60, 60);
+    api.setPointSize(gid, gid === 'Ce' ? 9 : 6);
+  });
+  var bGid = GGB2_PT[bottleneck];
+  if (bGid) {
+    api.setColor(bGid, 220, 0, 0);
+    api.setPointSize(bGid, 10);
+  }
+
+  api.refreshViews();
+}
+
+var ggbApp2 = new GGBApplet({
+  appName: 'geometry', id: 'ggb2',
+  width: 800, height: 440,
+  showToolBar: false, showAlgebraInput: false, showMenuBar: false,
+  enableShiftDragZoom: true, showResetIcon: true, borderColor: '#dddddd',
+  appletOnLoad: function(api) { initGgb2(api); }
+}, true);
+
+window.addEventListener('load', function() {
+  ggbApp2.inject('ggb-container');
+  var tries = 0;
+  var poll = setInterval(function() {
+    tries++;
+    if (window.ggb2 && typeof window.ggb2.evalCommand === 'function') {
+      clearInterval(poll); initGgb2(window.ggb2);
+    }
+    if (tries > 60) clearInterval(poll);
+  }, 500);
+});
 </script>
-</div>
 
 <script>
-const NODES = {
-  'Central':    {x:0.5,  y:0.45},
-  'North Hub':  {x:0.5,  y:0.1},
-  'South Hub':  {x:0.5,  y:0.82},
-  'East Gate':  {x:0.82, y:0.45},
-  'West Gate':  {x:0.18, y:0.45},
-  'NE Corner':  {x:0.78, y:0.12},
-  'NW Corner':  {x:0.22, y:0.12},
-  'SE Corner':  {x:0.78, y:0.8},
-  'SW Corner':  {x:0.22, y:0.8},
-  'Airport':    {x:0.88, y:0.28},
-  'Station':    {x:0.12, y:0.65},
+var NODES = {
+  'Central':{x:0.5,y:0.45},'North Hub':{x:0.5,y:0.1},'South Hub':{x:0.5,y:0.82},
+  'East Gate':{x:0.82,y:0.45},'West Gate':{x:0.18,y:0.45},'NE Corner':{x:0.78,y:0.12},
+  'NW Corner':{x:0.22,y:0.12},'SE Corner':{x:0.78,y:0.8},'SW Corner':{x:0.22,y:0.8},
+  'Airport':{x:0.88,y:0.28},'Station':{x:0.12,y:0.65}
 };
-const BASE_EDGES = [
+var BASE_EDGES = [
   {from:'Central',to:'North Hub',base:8},{from:'Central',to:'South Hub',base:7},
   {from:'Central',to:'East Gate',base:6},{from:'Central',to:'West Gate',base:6},
   {from:'North Hub',to:'NE Corner',base:5},{from:'North Hub',to:'NW Corner',base:5},
@@ -216,133 +285,85 @@ const BASE_EDGES = [
   {from:'East Gate',to:'NE Corner',base:4},{from:'East Gate',to:'SE Corner',base:4},
   {from:'West Gate',to:'NW Corner',base:4},{from:'West Gate',to:'SW Corner',base:4},
   {from:'NE Corner',to:'Airport',base:6},{from:'SW Corner',to:'Station',base:5},
-  {from:'North Hub',to:'Central',base:8},{from:'East Gate',to:'Central',base:6},
+  {from:'North Hub',to:'Central',base:8},{from:'East Gate',to:'Central',base:6}
 ];
-
-let edgeStates = BASE_EDGES.map(e=>({...e,congestion:0,current:e.base}));
-let autoInterval=null, autoRunning=false;
-
-const TIME_MULT={morning:1.8,afternoon:1.2,evening:2.0,night:0.6};
-const WEATHER_MULT={clear:1.0,rain:1.4,fog:1.6};
-
-function congestionLevel(r) {
-  if (r<0.4) return 'free';
-  if (r<0.65) return 'moderate';
-  if (r<0.85) return 'heavy';
-  return 'congested';
-}
-
-function simulate() {
-  const time=document.getElementById('time-of-day').value;
-  const weather=document.getElementById('weather').value;
-  const volume=parseInt(document.getElementById('volume').value);
-  const capacity=parseInt(document.getElementById('capacity').value);
-  const load=(volume/capacity)*TIME_MULT[time]*WEATHER_MULT[weather];
-
-  edgeStates=BASE_EDGES.map(e=>{
-    const noise=0.75+Math.random()*0.5;
-    const central=(e.from==='Central'||e.to==='Central')?1.25:1.0;
-    const fl=Math.min(load*noise*central,2.5);
-    const mult=1+(fl>1?(fl-1)*1.2:fl*0.3);
-    return {...e,congestion:Math.min(fl/2.5,1),current:Math.round(e.base*mult)};
+var edgeStates=BASE_EDGES.map(function(e){return Object.assign({},e,{congestion:0,current:e.base});});
+var autoInterval=null,autoRunning=false;
+var TIME_MULT={morning:1.8,afternoon:1.2,evening:2.0,night:0.6};
+var WEATHER_MULT={clear:1.0,rain:1.4,fog:1.6};
+function congestionLevel(r){return r<0.4?'free':r<0.65?'moderate':r<0.85?'heavy':'congested';}
+function simulate(){
+  var time=document.getElementById('time-of-day').value;
+  var weather=document.getElementById('weather').value;
+  var volume=parseInt(document.getElementById('volume').value);
+  var capacity=parseInt(document.getElementById('capacity').value);
+  var load=(volume/capacity)*TIME_MULT[time]*WEATHER_MULT[weather];
+  edgeStates=BASE_EDGES.map(function(e){
+    var noise=0.75+Math.random()*0.5, central=(e.from==='Central'||e.to==='Central')?1.25:1.0;
+    var fl=Math.min(load*noise*central,2.5), mult=1+(fl>1?(fl-1)*1.2:fl*0.3);
+    return Object.assign({},e,{congestion:Math.min(fl/2.5,1),current:Math.round(e.base*mult)});
   });
-
-  const congested=edgeStates.filter(e=>e.congestion>=0.85).length;
-  const free=edgeStates.filter(e=>e.congestion<0.4).length;
-  const centrality={};
-  Object.keys(NODES).forEach(n=>centrality[n]=0);
-  edgeStates.forEach(e=>{centrality[e.from]++;centrality[e.to]++;});
-  const bottleneck=Object.entries(centrality).sort((a,b)=>b[1]-a[1])[0][0];
-  const avgDelay=Math.round(edgeStates.reduce((s,e)=>s+(e.current-e.base),0)/edgeStates.length);
-  const timeLabel=document.getElementById('time-of-day').options[document.getElementById('time-of-day').selectedIndex].text;
-
+  var congested=edgeStates.filter(function(e){return e.congestion>=0.85;}).length;
+  var free=edgeStates.filter(function(e){return e.congestion<0.4;}).length;
+  var centrality={};
+  Object.keys(NODES).forEach(function(n){centrality[n]=0;});
+  edgeStates.forEach(function(e){centrality[e.from]++;centrality[e.to]++;});
+  var bottleneck=Object.entries(centrality).sort(function(a,b){return b[1]-a[1];})[0][0];
+  var avgDelay=Math.round(edgeStates.reduce(function(s,e){return s+(e.current-e.base);},0)/edgeStates.length);
+  var sel=document.getElementById('time-of-day'), tl=sel.options[sel.selectedIndex].text;
   document.getElementById('s-congested').textContent=congested;
   document.getElementById('s-free').textContent=free;
   document.getElementById('s-bottleneck').textContent=bottleneck;
-  document.getElementById('prediction').innerHTML=
-    `<strong>Prediction Summary</strong><br>
-     During <em>${timeLabel}</em>: <strong>${congested} roads are congested</strong>, average delay <strong>+${avgDelay} min</strong>.<br>
-     Bottleneck: <strong>${bottleneck}</strong> (highest betweenness centrality).<br>
-     ${free} roads are free — consider alternate routes where possible.`;
-
-  document.getElementById('road-body').innerHTML=edgeStates.map(e=>{
-    const lvl=congestionLevel(e.congestion);
-    const btw=(e.from==='Central'||e.to==='Central')?'High':(e.from==='North Hub'||e.to==='North Hub')?'Medium':'Low';
-    const delay=e.current-e.base;
-    return `<tr>
-      <td>${e.from} → ${e.to}</td>
-      <td>${e.base} min</td>
-      <td>${e.current} min${delay>0?` <span style="color:#666;font-size:11px">(+${delay})</span>`:''}</td>
-      <td><span class="status-badge ${lvl}">${lvl.charAt(0).toUpperCase()+lvl.slice(1)}</span></td>
-      <td style="color:#888">${btw}</td>
-    </tr>`;
+  document.getElementById('prediction').innerHTML='<strong>Prediction Summary</strong><br>During <em>'+tl+'</em>: <strong>'+congested+' roads are congested</strong>, average delay <strong>+'+avgDelay+' min</strong>.<br>Bottleneck: <strong>'+bottleneck+'</strong> (highest betweenness centrality).<br>'+free+' roads are free -- consider alternate routes where possible.';
+  document.getElementById('road-body').innerHTML=edgeStates.map(function(e){
+    var lvl=congestionLevel(e.congestion), delay=e.current-e.base;
+    var btw=(e.from==='Central'||e.to==='Central')?'High':(e.from==='North Hub'||e.to==='North Hub')?'Medium':'Low';
+    return '<tr><td>'+e.from+' &rarr; '+e.to+'</td><td>'+e.base+' min</td><td>'+e.current+' min'+(delay>0?' <span style="color:#666;font-size:11px">(+'+delay+')</span>':'')+
+      '</td><td><span class="status-badge '+lvl+'">'+lvl.charAt(0).toUpperCase()+lvl.slice(1)+'</span></td><td style="color:#888">'+btw+'</td></tr>';
   }).join('');
   drawNetwork();
+  // Sync GeoGebra applet with current congestion state
+  updateGgbCongestion(edgeStates, bottleneck);
 }
-
-const canvas=document.getElementById('canvas');
-const ctx=canvas.getContext('2d');
-
-function drawNetwork() {
-  const W=canvas.width, H=canvas.height;
+var trafficCanvas=document.getElementById('trafficCanvas'), ctx=trafficCanvas.getContext('2d');
+function drawNetwork(){
+  var W=trafficCanvas.width,H=trafficCanvas.height;
   ctx.clearRect(0,0,W,H);
-
-  // light grid
   ctx.strokeStyle='rgba(0,0,0,0.04)';
-  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-
-  const pad=36;
-  const px=n=>pad+NODES[n].x*(W-pad*2);
-  const py=n=>pad+NODES[n].y*(H-pad*2);
-
-  // Congestion color map (grayscale)
-  const grayOf=c=>c<0.4?'#ccc':c<0.65?'#888':c<0.85?'#444':'#111';
-  const widthOf=c=>1.5+c*4;
-
-  edgeStates.forEach(e=>{
-    const col=grayOf(e.congestion);
-    ctx.beginPath();
-    ctx.moveTo(px(e.from),py(e.from));
-    ctx.lineTo(px(e.to),py(e.to));
-    ctx.strokeStyle=col; ctx.lineWidth=widthOf(e.congestion);
-    ctx.stroke();
-
-    const mx=(px(e.from)+px(e.to))/2, my=(py(e.from)+py(e.to))/2;
-    ctx.fillStyle='#888'; ctx.font='10px Segoe UI'; ctx.textAlign='center';
-    ctx.fillText(e.current+'m',mx,my-5);
+  for(var x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(var y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  var pad=36;
+  function px(n){return pad+NODES[n].x*(W-pad*2);} function py(n){return pad+NODES[n].y*(H-pad*2);}
+  function grayOf(c){return c<0.4?'#ccc':c<0.65?'#888':c<0.85?'#444':'#111';}
+  edgeStates.forEach(function(e){
+    ctx.beginPath();ctx.moveTo(px(e.from),py(e.from));ctx.lineTo(px(e.to),py(e.to));
+    ctx.strokeStyle=grayOf(e.congestion);ctx.lineWidth=1.5+e.congestion*4;ctx.stroke();
+    var mx=(px(e.from)+px(e.to))/2,my=(py(e.from)+py(e.to))/2;
+    ctx.fillStyle='#888';ctx.font='10px Segoe UI';ctx.textAlign='center';ctx.fillText(e.current+'m',mx,my-5);
   });
-
-  Object.entries(NODES).forEach(([name,pos])=>{
-    const x=px(name), y=py(name), isCentral=(name==='Central');
-    const r=isCentral?19:12;
-    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
-    ctx.fillStyle=isCentral?'#111':'#fff'; ctx.fill();
-    ctx.strokeStyle='#111'; ctx.lineWidth=isCentral?2:1.5; ctx.stroke();
+  Object.entries(NODES).forEach(function(kv){
+    var name=kv[0],pos=kv[1],isCentral=(name==='Central'),r=isCentral?19:12;
+    var x=px(name),y=py(name);
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=isCentral?'#111':'#fff';ctx.fill();
+    ctx.strokeStyle='#111';ctx.lineWidth=isCentral?2:1.5;ctx.stroke();
     ctx.fillStyle=isCentral?'#fff':'#111';
-    ctx.font=`${isCentral?'bold ':''} ${isCentral?9:8}px Segoe UI`;
-    ctx.textAlign='center';
-    name.split(' ').forEach((w,i,arr)=>ctx.fillText(w,x,y+(i-(arr.length-1)/2)*10+3));
+    ctx.font=(isCentral?'bold ':'')+' '+(isCentral?9:8)+'px Segoe UI';ctx.textAlign='center';
+    name.split(' ').forEach(function(w,i,arr){ctx.fillText(w,x,y+(i-(arr.length-1)/2)*10+3);});
   });
 }
-
-function resizeCanvas(){canvas.width=canvas.offsetWidth;canvas.height=330;drawNetwork();}
+function resizeCanvas(){trafficCanvas.width=trafficCanvas.offsetWidth;trafficCanvas.height=330;drawNetwork();}
 function updateSlider(el){document.getElementById(el.id+'-val').textContent=el.value;}
 function autoSimulate(){
-  const btn=document.getElementById('auto-btn');
-  if(autoRunning){clearInterval(autoInterval);autoRunning=false;btn.textContent='▶ Auto-Simulate';}
-  else{
-    autoRunning=true;btn.textContent='Stop Auto';
-    autoInterval=setInterval(()=>{
-      const v=document.getElementById('volume');
-      v.value=(parseInt(v.value)%10)+1;
-      document.getElementById('volume-val').textContent=v.value;
-      simulate();
-    },1500);
-  }
+  var btn=document.getElementById('auto-btn');
+  if(autoRunning){clearInterval(autoInterval);autoRunning=false;btn.innerHTML='&#9654; Auto-Simulate';}
+  else{autoRunning=true;btn.textContent='Stop Auto';autoInterval=setInterval(function(){
+    var v=document.getElementById('volume');v.value=(parseInt(v.value)%10)+1;
+    document.getElementById('volume-val').textContent=v.value;simulate();
+  },1500);}
 }
 window.addEventListener('resize',resizeCanvas);
-window.addEventListener('load',()=>{setTimeout(()=>{resizeCanvas();simulate();},100);});
+window.addEventListener('load',function(){setTimeout(function(){resizeCanvas();simulate();},100);});
 </script>
 </body>
 </html>
