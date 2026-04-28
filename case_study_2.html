@@ -615,8 +615,8 @@
       var capacity = parseInt(document.getElementById('capacity').value);
       var load = (volume / capacity) * TIME_MULT[time] * WEATHER_MULT[weather];
       edgeStates = BASE_EDGES.map(function (e) {
-        var noise = 0.75 + Math.random() * 0.5, central = (e.from === 'Central' || e.to === 'Central') ? 1.25 : 1.0;
-        var fl = Math.min(load * noise * central, 2.5), mult = 1 + (fl > 1 ? (fl - 1) * 1.2 : fl * 0.3);
+        var central = (e.from === 'Central' || e.to === 'Central') ? 1.25 : 1.0;
+        var fl = Math.min(load * central, 2.5), mult = 1 + (fl > 1 ? (fl - 1) * 1.2 : fl * 0.3);
         return Object.assign({}, e, { congestion: Math.min(fl / 2.5, 1), current: Math.round(e.base * mult) });
       });
       var congested = edgeStates.filter(function (e) { return e.congestion >= 0.85; }).length;
