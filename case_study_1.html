@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Case Study 1 - Optimal Route System | Roll No. 7205</title>
+  <title>Case Study 1 - Optimal Route System | Roll No. 5</title>
   <style>
     * {
       box-sizing: border-box;
@@ -287,8 +287,7 @@
       </div>
       <p>Discrete Mathematics - PCC-203-COM &nbsp;|&nbsp; Dijkstra's Algorithm</p>
     </div>
-    <div class="meta"><strong style="color:#fff">Aditya Rana</strong> &nbsp;|&nbsp; Roll No. <strong
-        style="color:#fff">7205</strong><br>Div. B &nbsp;|&nbsp; S.E. Comp Engg</div>
+    <div class="meta">Roll No. <strong style="color:#fff">5</strong><br>Div. B &nbsp;|&nbsp; S.E. Comp Engg</div>
   </header>
 
   <div class="container">
@@ -308,7 +307,7 @@
           <h2>Graph Builder</h2>
           <label>Add Node (Location Name)</label>
           <div style="display:flex;gap:7px">
-            <input id="node-name" type="text" placeholder="e.g. Mumbai" style="flex:1">
+            <input id="node-name" type="text" placeholder="e.g. Seattle" style="flex:1">
             <button onclick="addNode()" style="width:auto;padding:8px 13px;margin-top:0">+</button>
           </div>
           <label>Add Edge</label>
@@ -369,17 +368,18 @@
       <h2>GeoGebra Interactive Applet - Weighted Graph &amp; Shortest Path</h2>
       <p style="font-size:12px;color:#777;margin-bottom:12px">Interactive weighted graph in GeoGebra. Nodes = cities,
         edges = roads with travel times. <strong>Run Dijkstra's Algorithm above</strong> &mdash; the red path updates
-        automatically to show the computed shortest route. Drag nodes to rearrange.</p>
+        automatically to show the computed shortest route.</p>
       <div id="ggb-container">
         <div id="ggb-status">Loading GeoGebra...</div>
       </div>
       <p style="font-size:11px;color:#999;margin-top:8px">GeoGebra Geometry applet - programmatically constructed
-        weighted graph. No external material required.</p>
+        weighted graph.</p>
     </div>
   </div>
 
   <script src="https://www.geogebra.org/apps/deployggb.js"></script>
   <script>
+    // ── GeoGebra ────────────────────────────────────────────────────────────
     var ggb1Done = false;
 
     function initGgb1(api) {
@@ -388,242 +388,278 @@
       var statusEl = document.getElementById('ggb-status');
       if (statusEl) statusEl.style.display = 'none';
 
-      // Set coordinate system to show our graph (coords range 1-7 x, 1-8 y)
-      api.setCoordSystem(-0.5, 8.5, -0.5, 9.5);
+      api.setCoordSystem(-0.5, 10.5, -0.5, 7.5);
       api.setAxesVisible(false, false);
       api.setGridVisible(false);
 
-      // Create points individually (most reliable)
-      var ok = true;
-      ok &= api.evalCommand('Mu = (1, 4)');
-      ok &= api.evalCommand('Pu = (4, 6)');
-      ok &= api.evalCommand('Na = (3, 8)');
-      ok &= api.evalCommand('So = (6, 3)');
-      ok &= api.evalCommand('Ko = (2, 1)');
-      ok &= api.evalCommand('Ng = (7, 7)');
+      // Points — laid out roughly like a US map (west left, east right)
+      // San Francisco(0), Denver(1), Los Angeles(2), Chicago(3), Dallas(4), Boston(5), New York(6)
+      api.evalCommand('SF = (0.5, 4)');
+      api.evalCommand('DE = (3,   5)');
+      api.evalCommand('LA = (0.5, 2)');
+      api.evalCommand('CH = (6,   5.5)');
+      api.evalCommand('DA = (5,   2)');
+      api.evalCommand('BO = (9,   6)');
+      api.evalCommand('NY = (9,   4.5)');
 
-      // Create segments
-      api.evalCommand('sMP = Segment(Mu, Pu)');
-      api.evalCommand('sMN = Segment(Mu, Na)');
-      api.evalCommand('sPS = Segment(Pu, So)');
-      api.evalCommand('sPK = Segment(Pu, Ko)');
-      api.evalCommand('sNNg = Segment(Na, Ng)');
-      api.evalCommand('sSNg = Segment(So, Ng)');
-      api.evalCommand('sPNg = Segment(Pu, Ng)');
-      api.evalCommand('sKS = Segment(Ko, So)');
+      // Segments (undirected — same segment used both ways)
+      api.evalCommand('eSF_CH = Segment(SF, CH)');
+      api.evalCommand('eCH_BO = Segment(CH, BO)');
+      api.evalCommand('eSF_DE = Segment(SF, DE)');
+      api.evalCommand('eSF_LA = Segment(SF, LA)');
+      api.evalCommand('eCH_NY = Segment(CH, NY)');
+      api.evalCommand('eBO_NY = Segment(BO, NY)');
+      api.evalCommand('eNY_DA = Segment(NY, DA)');
+      api.evalCommand('eDA_DE = Segment(DA, DE)');
+      api.evalCommand('eDA_CH = Segment(DA, CH)');
 
       // Style points
-      var pIds = ['Mu', 'Pu', 'Na', 'So', 'Ko', 'Ng'];
-      var pCaps = ['Mumbai', 'Pune', 'Nashik', 'Solapur', 'Kolhapur', 'Nagpur'];
-      pIds.forEach(function (id, i) {
+      var pts   = ['SF','DE','LA','CH','DA','BO','NY'];
+      var caps  = ['San Francisco','Denver','Los Angeles','Chicago','Dallas','Boston','New York'];
+      pts.forEach(function(id, i) {
         api.setPointSize(id, 7);
-        api.setColor(id, 50, 50, 50);
+        api.setColor(id, 40, 40, 40);
         api.setLabelStyle(id, 3);
-        api.setCaption(id, pCaps[i]);
+        api.setCaption(id, caps[i]);
         api.setLabelVisible(id, true);
       });
 
-      // Style all edges grey
-      ['sMP', 'sMN', 'sPS', 'sPK', 'sNNg', 'sSNg', 'sPNg', 'sKS'].forEach(function (s) {
-        api.setColor(s, 160, 160, 160);
+      // Style edges
+      var segs = ['eSF_CH','eCH_BO','eSF_DE','eSF_LA','eCH_NY','eBO_NY','eNY_DA','eDA_DE','eDA_CH'];
+      segs.forEach(function(s) {
+        api.setColor(s, 170, 170, 170);
         api.setLineThickness(s, 3);
         api.setLabelVisible(s, false);
       });
 
       api.refreshViews();
-      // Show default shortest path (Mumbai->Nashik->Nagpur) on load
-      updateGgbPath(['Mumbai', 'Nashik', 'Nagpur']);
+      // show a default path on load
+      updateGgbPath(['San Francisco','Denver','Dallas','Chicago']);
     }
 
-    // City name -> GeoGebra point ID
+    // city name → GeoGebra point id
     var GGB_PT = {
-      'Mumbai': 'Mu', 'Pune': 'Pu', 'Nashik': 'Na',
-      'Solapur': 'So', 'Kolhapur': 'Ko', 'Nagpur': 'Ng'
+      'San Francisco':'SF','Denver':'DE','Los Angeles':'LA',
+      'Chicago':'CH','Dallas':'DA','Boston':'BO','New York':'NY'
     };
-    // Directed edge "From|To" -> GeoGebra segment ID
+    // "From|To" → segment id  (both directions map to same segment)
     var GGB_SEG = {
-      'Mumbai|Pune': 'sMP', 'Pune|Mumbai': 'sMP',
-      'Mumbai|Nashik': 'sMN', 'Nashik|Mumbai': 'sMN',
-      'Pune|Solapur': 'sPS', 'Solapur|Pune': 'sPS',
-      'Pune|Kolhapur': 'sPK', 'Kolhapur|Pune': 'sPK',
-      'Nashik|Nagpur': 'sNNg', 'Nagpur|Nashik': 'sNNg',
-      'Solapur|Nagpur': 'sSNg', 'Nagpur|Solapur': 'sSNg',
-      'Pune|Nagpur': 'sPNg', 'Nagpur|Pune': 'sPNg',
-      'Kolhapur|Solapur': 'sKS', 'Solapur|Kolhapur': 'sKS'
+      'San Francisco|Chicago':'eSF_CH','Chicago|San Francisco':'eSF_CH',
+      'Chicago|Boston':'eCH_BO',       'Boston|Chicago':'eCH_BO',
+      'San Francisco|Denver':'eSF_DE', 'Denver|San Francisco':'eSF_DE',
+      'San Francisco|Los Angeles':'eSF_LA','Los Angeles|San Francisco':'eSF_LA',
+      'Chicago|New York':'eCH_NY',     'New York|Chicago':'eCH_NY',
+      'Boston|New York':'eBO_NY',      'New York|Boston':'eBO_NY',
+      'New York|Dallas':'eNY_DA',      'Dallas|New York':'eNY_DA',
+      'Dallas|Denver':'eDA_DE',        'Denver|Dallas':'eDA_DE',
+      'Dallas|Chicago':'eDA_CH',       'Chicago|Dallas':'eDA_CH'
     };
-    var ALL_SEGS = ['sMP', 'sMN', 'sPS', 'sPK', 'sNNg', 'sSNg', 'sPNg', 'sKS'];
-    var ALL_PTS = ['Mu', 'Pu', 'Na', 'So', 'Ko', 'Ng'];
+    var ALL_SEGS = ['eSF_CH','eCH_BO','eSF_DE','eSF_LA','eCH_NY','eBO_NY','eNY_DA','eDA_DE','eDA_CH'];
+    var ALL_PTS  = ['SF','DE','LA','CH','DA','BO','NY'];
 
     function updateGgbPath(path) {
       var api = window.ggb1;
       if (!api || typeof api.setColor !== 'function') return;
-      // Reset all to grey/dark
-      ALL_SEGS.forEach(function (s) { api.setColor(s, 160, 160, 160); api.setLineThickness(s, 3); });
-      ALL_PTS.forEach(function (p) { api.setColor(p, 50, 50, 50); });
+      ALL_SEGS.forEach(function(s){ api.setColor(s,170,170,170); api.setLineThickness(s,3); });
+      ALL_PTS.forEach(function(p) { api.setColor(p,40,40,40); });
       if (!path || path.length < 2) { api.refreshViews(); return; }
-      // Highlight path nodes red
-      path.forEach(function (city) {
-        var gid = GGB_PT[city]; if (gid) api.setColor(gid, 200, 0, 0);
-      });
-      // Highlight path edges red
-      for (var i = 0; i < path.length - 1; i++) {
-        var seg = GGB_SEG[path[i] + '|' + path[i + 1]];
-        if (seg) { api.setColor(seg, 200, 0, 0); api.setLineThickness(seg, 6); }
+      path.forEach(function(city){ var g=GGB_PT[city]; if(g) api.setColor(g,200,0,0); });
+      for (var i=0; i<path.length-1; i++){
+        var seg = GGB_SEG[path[i]+'|'+path[i+1]];
+        if (seg){ api.setColor(seg,200,0,0); api.setLineThickness(seg,6); }
       }
       api.refreshViews();
     }
 
     var ggbApp1 = new GGBApplet({
-      appName: 'geometry', id: 'ggb1',
-      width: 800, height: 440,
-      showToolBar: false, showAlgebraInput: false, showMenuBar: false,
-      enableShiftDragZoom: true, showResetIcon: true, borderColor: '#dddddd',
-      appletOnLoad: function (api) { initGgb1(api); }
+      appName:'geometry', id:'ggb1',
+      width:800, height:440,
+      showToolBar:false, showAlgebraInput:false, showMenuBar:false,
+      enableShiftDragZoom:true, showResetIcon:true, borderColor:'#dddddd',
+      appletOnLoad: function(api){ initGgb1(api); }
     }, true);
 
-    window.addEventListener('load', function () {
+    window.addEventListener('load', function(){
       ggbApp1.inject('ggb-container');
-      // Fallback poll for window.ggb1 global (some GeoGebra builds use this instead of arg)
-      var tries = 0;
-      var poll = setInterval(function () {
+      var tries=0, poll=setInterval(function(){
         tries++;
-        if (window.ggb1 && typeof window.ggb1.evalCommand === 'function') {
-          clearInterval(poll);
-          initGgb1(window.ggb1);
-        }
-        if (tries > 60) clearInterval(poll);
-      }, 500);
+        if(window.ggb1 && typeof window.ggb1.evalCommand==='function'){ clearInterval(poll); initGgb1(window.ggb1); }
+        if(tries>60) clearInterval(poll);
+      },500);
     });
   </script>
 
   <script>
+    // ── Graph logic ─────────────────────────────────────────────────────────
     var gNodes = {}, gEdges = [], nodeIds = 0, shortestPath = [];
     var vizCanvas = document.getElementById('vizCanvas');
     var ctx = vizCanvas.getContext('2d');
 
     function loadDefaults() {
-      var locs = ['Mumbai', 'Pune', 'Nashik', 'Solapur', 'Kolhapur', 'Nagpur'];
-      var coords = [[100, 80], [260, 200], [180, 60], [340, 280], [160, 300], [420, 80]];
-      locs.forEach(function (n, i) { addNodeRaw(n, coords[i][0], coords[i][1]); });
-      [['Mumbai', 'Pune', 150], ['Mumbai', 'Nashik', 170], ['Pune', 'Solapur', 250],
-      ['Pune', 'Kolhapur', 230], ['Nashik', 'Nagpur', 310], ['Solapur', 'Nagpur', 280],
-      ['Pune', 'Nagpur', 390], ['Kolhapur', 'Solapur', 190]
-      ].forEach(function (e) { addEdgeRaw(e[0], e[1], e[2]); });
+      // ── US Cities — positions scaled for canvas (approx geographic layout)
+      var locs   = ['San Francisco','Denver','Los Angeles','Chicago','Dallas','Boston','New York'];
+      // x increases west→east, y increases top→bottom (north→south)
+      var coords = [
+        [60,  190],   // San Francisco  (far west, mid-lat)
+        [210, 140],   // Denver         (west-mid, slightly north)
+        [60,  290],   // Los Angeles    (far west, south)
+        [390, 110],   // Chicago        (mid-east, north)
+        [330, 280],   // Dallas         (mid, south)
+        [530, 70],    // Boston         (far east, north)
+        [520, 150],   // New York       (far east, mid)
+      ];
+      locs.forEach(function(n,i){ addNodeRaw(n, coords[i][0], coords[i][1]); });
+
+      // ── Your 9 edges exactly as given
+      [
+        ['San Francisco', 'Chicago',   1855],
+        ['Chicago',       'Boston',     860],
+        ['San Francisco', 'Denver',     957],
+        ['San Francisco', 'Los Angeles',349],
+        ['Chicago',       'New York',   722],
+        ['Boston',        'New York',   191],
+        ['New York',      'Dallas',    1372],
+        ['Dallas',        'Denver',     645],
+        ['Dallas',        'Chicago',    798],
+      ].forEach(function(e){ addEdgeRaw(e[0],e[1],e[2]); });
+
+      refreshSelects();
+      draw();
+    }
+
+    function addNodeRaw(n,x,y){ if(!gNodes[n]) gNodes[n]={x:x,y:y,id:nodeIds++}; }
+    function addEdgeRaw(f,t,w){ if(!gEdges.find(function(e){return e.from===f&&e.to===t;})) gEdges.push({from:f,to:t,weight:w}); }
+
+    function addNode(){
+      var name=document.getElementById('node-name').value.trim();
+      if(!name) return alert('Enter a location name.');
+      if(gNodes[name]) return alert('Node already exists.');
+      var cnt=Object.keys(gNodes).length, a=(cnt*2.5)%(2*Math.PI);
+      addNodeRaw(name,230+130*Math.cos(a),190+130*Math.sin(a));
+      document.getElementById('node-name').value='';
       refreshSelects(); draw();
     }
-    function addNodeRaw(n, x, y) { if (!gNodes[n]) gNodes[n] = { x: x, y: y, id: nodeIds++ }; }
-    function addEdgeRaw(f, t, w) { if (!gEdges.find(function (e) { return e.from === f && e.to === t; })) gEdges.push({ from: f, to: t, weight: w }); }
-    function addNode() {
-      var name = document.getElementById('node-name').value.trim();
-      if (!name) return alert('Enter a location name.');
-      if (gNodes[name]) return alert('Node already exists.');
-      var cnt = Object.keys(gNodes).length, a = (cnt * 2.5) % (2 * Math.PI);
-      addNodeRaw(name, 230 + 130 * Math.cos(a), 190 + 130 * Math.sin(a));
-      document.getElementById('node-name').value = '';
-      refreshSelects(); draw();
-    }
-    function addEdge() {
-      var f = document.getElementById('edge-from').value, t = document.getElementById('edge-to').value;
-      var w = parseInt(document.getElementById('edge-weight').value);
-      if (!f || !t || f === t) return alert('Select two different nodes.');
-      if (!w || w < 1) return alert('Enter a valid weight.');
-      addEdgeRaw(f, t, w); document.getElementById('edge-weight').value = '';
+
+    function addEdge(){
+      var f=document.getElementById('edge-from').value,t=document.getElementById('edge-to').value;
+      var w=parseInt(document.getElementById('edge-weight').value);
+      if(!f||!t||f===t) return alert('Select two different nodes.');
+      if(!w||w<1) return alert('Enter a valid weight.');
+      addEdgeRaw(f,t,w);
+      document.getElementById('edge-weight').value='';
       renderEdgeList(); draw();
     }
-    function removeEdge(i) { gEdges.splice(i, 1); renderEdgeList(); draw(); }
-    function resetGraph() {
-      gNodes = {}; gEdges = []; nodeIds = 0; shortestPath = [];
+
+    function removeEdge(i){ gEdges.splice(i,1); renderEdgeList(); draw(); }
+
+    function resetGraph(){
+      gNodes={}; gEdges=[]; nodeIds=0; shortestPath=[];
       document.getElementById('result').classList.remove('show');
-      document.getElementById('steps-body').innerHTML = '<tr><td colspan="4" style="color:#aaa;text-align:center;padding:18px">Run the algorithm to see steps</td></tr>';
+      document.getElementById('steps-body').innerHTML='<tr><td colspan="4" style="color:#aaa;text-align:center;padding:18px">Run the algorithm to see steps</td></tr>';
       loadDefaults();
     }
-    function refreshSelects() {
-      ['edge-from', 'edge-to', 'src', 'dst'].forEach(function (id) {
-        var s = document.getElementById(id), pv = s.value;
-        s.innerHTML = Object.keys(gNodes).map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('');
-        if (gNodes[pv]) s.value = pv;
+
+    function refreshSelects(){
+      ['edge-from','edge-to','src','dst'].forEach(function(id){
+        var s=document.getElementById(id), pv=s.value;
+        s.innerHTML=Object.keys(gNodes).map(function(n){return '<option value="'+n+'">'+n+'</option>';}).join('');
+        if(gNodes[pv]) s.value=pv;
       });
-      document.getElementById('src').value = 'Mumbai';
-      document.getElementById('dst').value = 'Nagpur';
+      document.getElementById('src').value='San Francisco';
+      document.getElementById('dst').value='Boston';
       renderEdgeList();
     }
-    function renderEdgeList() {
-      document.getElementById('edge-list').innerHTML = gEdges.map(function (e, i) {
-        return '<div class="edge-item"><span>' + e.from + ' &rarr; ' + e.to + '</span><span style="color:#555">' + e.weight + ' min</span><button onclick="removeEdge(' + i + ')">x</button></div>';
-      }).join('') || '<p style="color:#aaa;font-size:12px;padding:6px">No edges added</p>';
+
+    function renderEdgeList(){
+      document.getElementById('edge-list').innerHTML=gEdges.map(function(e,i){
+        return '<div class="edge-item"><span>'+e.from+' &rarr; '+e.to+'</span><span style="color:#555">'+e.weight+' min</span><button onclick="removeEdge('+i+')">x</button></div>';
+      }).join('')||'<p style="color:#aaa;font-size:12px;padding:6px">No edges added</p>';
     }
-    function runDijkstra() {
-      var src = document.getElementById('src').value, dst = document.getElementById('dst').value;
-      if (!src || !dst) return alert('Select source and destination.');
-      if (src === dst) return alert('Source and destination are the same.');
-      var nms = Object.keys(gNodes), dist = {}, prev = {}, visited = new Set(), steps = [];
-      nms.forEach(function (n) { dist[n] = Infinity; prev[n] = null; }); dist[src] = 0;
-      var pq = [[0, src]];
-      while (pq.length) {
-        pq.sort(function (a, b) { return a[0] - b[0]; });
-        var cur = pq.shift(), d = cur[0], u = cur[1];
-        if (visited.has(u)) continue; visited.add(u);
-        var upd = [];
-        gEdges.filter(function (e) { return e.from === u; }).forEach(function (e) {
-          var nd = d + e.weight; if (nd < dist[e.to]) { dist[e.to] = nd; prev[e.to] = u; pq.push([nd, e.to]); upd.push(e.to + ': ' + nd); }
+
+    function runDijkstra(){
+      var src=document.getElementById('src').value, dst=document.getElementById('dst').value;
+      if(!src||!dst) return alert('Select source and destination.');
+      if(src===dst) return alert('Source and destination are the same.');
+      var nms=Object.keys(gNodes), dist={}, prev={}, visited=new Set(), steps=[];
+      nms.forEach(function(n){dist[n]=Infinity;prev[n]=null;}); dist[src]=0;
+      var pq=[[0,src]];
+      while(pq.length){
+        pq.sort(function(a,b){return a[0]-b[0];});
+        var cur=pq.shift(), d=cur[0], u=cur[1];
+        if(visited.has(u)) continue; visited.add(u);
+        var upd=[];
+        gEdges.filter(function(e){return e.from===u;}).forEach(function(e){
+          var nd=d+e.weight;
+          if(nd<dist[e.to]){dist[e.to]=nd;prev[e.to]=u;pq.push([nd,e.to]);upd.push(e.to+': '+nd);}
         });
-        steps.push({ step: visited.size, current: u, visited: [...visited].join(', '), updates: upd.join(' | ') || '--' });
-        if (u === dst) break;
+        // also check reverse direction (undirected graph)
+        gEdges.filter(function(e){return e.to===u;}).forEach(function(e){
+          var nd=d+e.weight;
+          if(nd<dist[e.from]){dist[e.from]=nd;prev[e.from]=u;pq.push([nd,e.from]);upd.push(e.from+': '+nd);}
+        });
+        steps.push({step:visited.size,current:u,visited:[...visited].join(', '),updates:upd.join(' | ')||'--'});
+        if(u===dst) break;
       }
-      var path = [], c = dst; while (c) { path.unshift(c); c = prev[c]; }
-      shortestPath = (path[0] === src) ? path : [];
-      var rd = document.getElementById('result');
-      if (!shortestPath.length || dist[dst] === Infinity) {
-        rd.innerHTML = '<div style="color:#c00">No path found from <b>' + src + '</b> to <b>' + dst + '</b></div>';
+      var path=[], c=dst; while(c){path.unshift(c);c=prev[c];}
+      shortestPath=(path[0]===src)?path:[];
+      var rd=document.getElementById('result');
+      if(!shortestPath.length||dist[dst]===Infinity){
+        rd.innerHTML='<div style="color:#c00">No path found from <b>'+src+'</b> to <b>'+dst+'</b></div>';
       } else {
-        rd.innerHTML = '<div class="path">Path: ' + shortestPath.join(' &rarr; ') + '</div><div>Shortest Distance: <strong>' + dist[dst] + ' minutes</strong></div>';
+        rd.innerHTML='<div class="path">'+shortestPath.join(' &rarr; ')+'</div><div>Shortest Distance: <strong>'+dist[dst]+' min</strong></div>';
       }
       rd.classList.add('show');
-      document.getElementById('steps-body').innerHTML = steps.map(function (s) {
-        return '<tr class="' + (s.current === dst ? 'highlight' : '') + '"><td>' + s.step + '</td><td><strong>' + s.current + '</strong></td><td style="color:#888;font-size:11px">' + s.visited + '</td><td>' + s.updates + '</td></tr>';
+      document.getElementById('steps-body').innerHTML=steps.map(function(s){
+        return '<tr class="'+(s.current===dst?'highlight':'')+'"><td>'+s.step+'</td><td><strong>'+s.current+'</strong></td><td style="color:#888;font-size:11px">'+s.visited+'</td><td>'+s.updates+'</td></tr>';
       }).join('');
       draw(shortestPath);
-      // Sync GeoGebra applet with computed path
       updateGgbPath(shortestPath);
     }
-    function draw(path) {
-      path = path || [];
-      var W = vizCanvas.width, H = vizCanvas.height;
-      ctx.clearRect(0, 0, W, H);
-      var nms = Object.keys(gNodes); if (!nms.length) return;
-      var xs = nms.map(function (n) { return gNodes[n].x; }), ys = nms.map(function (n) { return gNodes[n].y; });
-      var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
-      var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
-      var pad = 55, sc = Math.min((W - pad * 2) / (maxX - minX || 1), (H - pad * 2) / (maxY - minY || 1));
-      var oX = pad + ((W - pad * 2) - (maxX - minX) * sc) / 2, oY = pad + ((H - pad * 2) - (maxY - minY) * sc) / 2;
-      function px(n) { return oX + (gNodes[n].x - minX) * sc; } function py(n) { return oY + (gNodes[n].y - minY) * sc; }
-      gEdges.forEach(function (e) {
-        var ip = path.length > 1 && path.some(function (p, i) { return i < path.length - 1 && p === e.from && path[i + 1] === e.to; });
-        var ax = px(e.to), ay = py(e.to), bx = px(e.from), by = py(e.from);
-        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ax, ay);
-        ctx.strokeStyle = ip ? '#111' : '#ccc'; ctx.lineWidth = ip ? 2.5 : 1.5; ctx.stroke();
-        var ang = Math.atan2(ay - by, ax - bx), r = 16;
-        ctx.beginPath();
-        ctx.moveTo(ax - r * Math.cos(ang), ay - r * Math.sin(ang));
-        ctx.lineTo(ax - r * Math.cos(ang) - 7 * Math.cos(ang - .4), ay - r * Math.sin(ang) - 7 * Math.sin(ang - .4));
-        ctx.lineTo(ax - r * Math.cos(ang) - 7 * Math.cos(ang + .4), ay - r * Math.sin(ang) - 7 * Math.sin(ang + .4));
-        ctx.closePath(); ctx.fillStyle = ip ? '#111' : '#bbb'; ctx.fill();
-        ctx.fillStyle = ip ? '#111' : '#999'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
-        ctx.fillText(e.weight, (px(e.from) + px(e.to)) / 2 + 4, (py(e.from) + py(e.to)) / 2 - 6);
+
+    function draw(path){
+      path=path||[];
+      var W=vizCanvas.width, H=vizCanvas.height;
+      ctx.clearRect(0,0,W,H);
+      var nms=Object.keys(gNodes); if(!nms.length) return;
+      var xs=nms.map(function(n){return gNodes[n].x;}), ys=nms.map(function(n){return gNodes[n].y;});
+      var minX=Math.min.apply(null,xs), maxX=Math.max.apply(null,xs);
+      var minY=Math.min.apply(null,ys), maxY=Math.max.apply(null,ys);
+      var pad=60, sc=Math.min((W-pad*2)/(maxX-minX||1),(H-pad*2)/(maxY-minY||1));
+      var oX=pad+((W-pad*2)-(maxX-minX)*sc)/2, oY=pad+((H-pad*2)-(maxY-minY)*sc)/2;
+      function px(n){return oX+(gNodes[n].x-minX)*sc;} function py(n){return oY+(gNodes[n].y-minY)*sc;}
+
+      // draw edges
+      gEdges.forEach(function(e){
+        var onPath=path.length>1&&path.some(function(p,i){
+          return i<path.length-1&&((p===e.from&&path[i+1]===e.to)||(p===e.to&&path[i+1]===e.from));
+        });
+        ctx.beginPath(); ctx.moveTo(px(e.from),py(e.from)); ctx.lineTo(px(e.to),py(e.to));
+        ctx.strokeStyle=onPath?'#111':'#ddd'; ctx.lineWidth=onPath?2.5:1.5; ctx.stroke();
+        ctx.fillStyle=onPath?'#111':'#aaa'; ctx.font='10px Segoe UI'; ctx.textAlign='center';
+        ctx.fillText(e.weight,(px(e.from)+px(e.to))/2+3,(py(e.from)+py(e.to))/2-5);
       });
-      nms.forEach(function (n) {
-        var x = px(n), y = py(n), ip = path.includes(n);
-        ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2);
-        ctx.fillStyle = path[0] === n ? '#111' : path[path.length - 1] === n ? '#555' : ip ? '#333' : '#fff'; ctx.fill();
-        ctx.strokeStyle = '#111'; ctx.lineWidth = ip ? 2.5 : 1.5; ctx.stroke();
-        ctx.fillStyle = ip ? '#fff' : '#111'; ctx.font = 'bold 9px Segoe UI'; ctx.textAlign = 'center';
-        ctx.fillText(n.slice(0, 3), x, y + 3);
+
+      // draw nodes
+      nms.forEach(function(n){
+        var x=px(n), y=py(n), ip=path.includes(n);
+        ctx.beginPath(); ctx.arc(x,y,16,0,Math.PI*2);
+        ctx.fillStyle=path[0]===n?'#111':path[path.length-1]===n?'#555':ip?'#333':'#fff'; ctx.fill();
+        ctx.strokeStyle='#111'; ctx.lineWidth=ip?2.5:1.5; ctx.stroke();
+        ctx.fillStyle=ip?'#fff':'#111'; ctx.font='bold 8px Segoe UI'; ctx.textAlign='center';
+        // wrap long names to 2 lines
+        var words=n.split(' ');
+        if(words.length===1){
+          ctx.fillText(n,x,y+3);
+        } else {
+          ctx.fillText(words[0],x,y-3);
+          ctx.fillText(words.slice(1).join(' '),x,y+8);
+        }
       });
     }
-    function resizeCanvas() { vizCanvas.width = vizCanvas.offsetWidth; vizCanvas.height = 370; draw(shortestPath); }
-    window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('load', function () { loadDefaults(); setTimeout(resizeCanvas, 100); });
+
+    function resizeCanvas(){ vizCanvas.width=vizCanvas.offsetWidth; vizCanvas.height=370; draw(shortestPath); }
+    window.addEventListener('resize',resizeCanvas);
+    window.addEventListener('load',function(){ loadDefaults(); setTimeout(resizeCanvas,100); });
   </script>
 </body>
-
 </html>
