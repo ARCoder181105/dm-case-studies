@@ -1,373 +1,629 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Case Study 1 - Optimal Route System | Roll No. 5</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #fff; color: #111; font-family: 'Segoe UI', system-ui, sans-serif; }
-  header { background: #111; color: #fff; padding: 18px 32px; display: flex; align-items: center; gap: 16px; }
-  .badge { background: #fff; color: #111; font-size: 10px; font-weight: 700; padding: 2px 10px; border-radius: 2px; letter-spacing: 1px; text-transform: uppercase; }
-  header h1 { font-size: 17px; font-weight: 600; }
-  header p { font-size: 12px; color: #aaa; margin-top: 2px; }
-  .meta { margin-left: auto; text-align: right; font-size: 12px; color: #aaa; }
-  .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
-  .grid { display: grid; grid-template-columns: 330px 1fr; gap: 20px; }
-  .card { border: 1px solid #ddd; border-radius: 6px; padding: 18px; }
-  .card h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #333; margin-bottom: 14px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
-  label { font-size: 12px; color: #555; display: block; margin-bottom: 4px; margin-top: 11px; }
-  select, input[type=text], input[type=number] { width: 100%; border: 1px solid #ccc; border-radius: 4px; color: #111; background: #fff; padding: 8px 10px; font-size: 13px; outline: none; }
-  select:focus, input:focus { border-color: #111; }
-  button { width: 100%; margin-top: 12px; padding: 9px; background: #111; color: #fff; border: none; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  button:hover { background: #333; }
-  button.secondary { background: #fff; color: #111; border: 1px solid #ccc; font-weight: 400; }
-  button.secondary:hover { border-color: #111; background: #f5f5f5; }
-  #vizCanvas { width: 100%; border-radius: 4px; border: 1px solid #eee; display: block; background: #fafafa; }
-  #result { margin-top: 14px; padding: 12px 14px; border-radius: 4px; border: 1px solid #ccc; font-size: 13px; display: none; background: #f9f9f9; }
-  #result.show { display: block; }
-  #result .path { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-  .edge-list { max-height: 150px; overflow-y: auto; margin-top: 6px; }
-  .edge-item { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 4px 6px; border-bottom: 1px solid #f0f0f0; }
-  .edge-item button { width: auto; margin: 0; padding: 1px 7px; font-size: 11px; background: #fff; color: #c00; border: 1px solid #ccc; border-radius: 3px; }
-  .theory p { font-size: 12px; color: #555; line-height: 1.7; margin-bottom: 8px; }
-  .theory code { background: #f0f0f0; padding: 1px 5px; border-radius: 2px; font-size: 11px; }
-  #steps { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
-  #steps th { background: #f0f0f0; padding: 7px 10px; text-align: left; color: #555; border: 1px solid #ddd; }
-  #steps td { padding: 6px 10px; border: 1px solid #eee; }
-  #steps tr.highlight td { background: #f0f0f0; font-weight: 600; }
-  #ggb-container { width: 100%; height: 440px; border-radius: 4px; overflow: hidden; border: 1px solid #ddd; background: #f8f8f8; position: relative; }
-  #ggb-status { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #999; background: rgba(255,255,255,0.9); padding: 4px 12px; border-radius: 3px; pointer-events: none; }
-  .nav-back { display: inline-flex; align-items: center; gap: 6px; color: #666; font-size: 13px; text-decoration: none; margin-bottom: 18px; }
-  .nav-back:hover { color: #111; }
-  hr { border: none; border-top: 1px solid #eee; margin: 14px 0; }
-</style>
-</head>
-<body>
-<header>
-  <div>
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
-      <span class="badge">Q1 (a)</span>
-      <h1>Optimal Route System - Shortest Path</h1>
-    </div>
-    <p>Discrete Mathematics - PCC-203-COM &nbsp;|&nbsp; Dijkstra's Algorithm</p>
-  </div>
-  <div class="meta"><strong style="color:#fff">Aditya Rana</strong> &nbsp;|&nbsp; Roll No. <strong style="color:#fff">5</strong><br>Div. B &nbsp;|&nbsp; S.E. Comp Engg</div>
-</header>
-
-<div class="container">
-  <a href="index.html" class="nav-back">&larr; Back to Index</a>
-
-  <div class="card" style="margin-bottom:20px">
-    <h2>Problem Statement</h2>
-    <p style="font-size:13px;color:#555;line-height:1.7">Design an optimal route system to minimize travel time between locations. Given a weighted directed graph representing a city road network, find the shortest path between any two locations using <strong>Dijkstra's Algorithm</strong>. Applications include GPS navigation, logistics, and urban planning.</p>
-  </div>
-
-  <div class="grid">
-    <div>
-      <div class="card">
-        <h2>Graph Builder</h2>
-        <label>Add Node (Location Name)</label>
-        <div style="display:flex;gap:7px">
-          <input id="node-name" type="text" placeholder="e.g. Mumbai" style="flex:1">
-          <button onclick="addNode()" style="width:auto;padding:8px 13px;margin-top:0">+</button>
-        </div>
-        <label>Add Edge</label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
-          <select id="edge-from"></select>
-          <select id="edge-to"></select>
-        </div>
-        <input id="edge-weight" type="number" placeholder="Travel time (minutes)" min="1" style="margin-top:7px">
-        <button onclick="addEdge()" class="secondary">Add Edge</button>
-        <div class="edge-list" id="edge-list" style="margin-top:8px"></div>
-        <hr>
-        <label>Find Shortest Path From</label>
-        <select id="src"></select>
-        <label>To</label>
-        <select id="dst"></select>
-        <button onclick="runDijkstra()">Run Dijkstra's Algorithm</button>
-        <button onclick="resetGraph()" class="secondary" style="margin-top:7px">Reset Graph</button>
-        <div id="result"></div>
-      </div>
-      <div class="card theory" style="margin-top:16px">
-        <h2>Algorithm Overview</h2>
-        <p>Dijkstra's algorithm finds the shortest path in a weighted graph with non-negative edge weights.</p>
-        <p><strong>Steps:</strong><br>1. Initialize: <code>dist[src]=0</code>, all others &infin;<br>2. Use a priority queue (min-heap)<br>3. Relax: <code>dist[v] = min(dist[v], dist[u]+w)</code><br>4. Repeat until destination reached</p>
-        <p><strong>Time Complexity:</strong> <code>O((V + E) log V)</code></p>
-      </div>
-    </div>
-    <div>
-      <div class="card" style="padding:14px">
-        <h2>Graph Visualization</h2>
-        <canvas id="vizCanvas" height="370"></canvas>
-      </div>
-      <div class="card" style="margin-top:16px">
-        <h2>Algorithm Steps</h2>
-        <div style="overflow-x:auto">
-          <table id="steps">
-            <thead><tr><th>Step</th><th>Current Node</th><th>Visited</th><th>Distance Updates</th></tr></thead>
-            <tbody id="steps-body"><tr><td colspan="4" style="color:#aaa;text-align:center;padding:18px">Run the algorithm to see steps</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card" style="margin-top:20px">
-    <h2>GeoGebra Interactive Applet - Weighted Graph &amp; Shortest Path</h2>
-    <p style="font-size:12px;color:#777;margin-bottom:12px">Interactive weighted graph in GeoGebra. Nodes = cities, edges = roads with travel times. <strong>Run Dijkstra's Algorithm above</strong> &mdash; the red path updates automatically to show the computed shortest route. Drag nodes to rearrange.</p>
-    <div id="ggb-container">
-      <div id="ggb-status">Loading GeoGebra...</div>
-    </div>
-    <p style="font-size:11px;color:#999;margin-top:8px">GeoGebra Geometry applet - programmatically constructed weighted graph. No external material required.</p>
-  </div>
-</div>
-
-<script src="https://www.geogebra.org/apps/deployggb.js"></script>
-<script>
-var ggb1Done = false;
-
-function initGgb1(api) {
-  if (ggb1Done || !api || typeof api.evalCommand !== 'function') return;
-  ggb1Done = true;
-  var statusEl = document.getElementById('ggb-status');
-  if (statusEl) statusEl.style.display = 'none';
-
-  // Set coordinate system to show our graph (coords range 1-7 x, 1-8 y)
-  api.setCoordSystem(-0.5, 8.5, -0.5, 9.5);
-  api.setAxesVisible(false, false);
-  api.setGridVisible(false);
-
-  // Create points individually (most reliable)
-  var ok = true;
-  ok &= api.evalCommand('Mu = (1, 4)');
-  ok &= api.evalCommand('Pu = (4, 6)');
-  ok &= api.evalCommand('Na = (3, 8)');
-  ok &= api.evalCommand('So = (6, 3)');
-  ok &= api.evalCommand('Ko = (2, 1)');
-  ok &= api.evalCommand('Ng = (7, 7)');
-
-  // Create segments
-  api.evalCommand('sMP = Segment(Mu, Pu)');
-  api.evalCommand('sMN = Segment(Mu, Na)');
-  api.evalCommand('sPS = Segment(Pu, So)');
-  api.evalCommand('sPK = Segment(Pu, Ko)');
-  api.evalCommand('sNNg = Segment(Na, Ng)');
-  api.evalCommand('sSNg = Segment(So, Ng)');
-  api.evalCommand('sPNg = Segment(Pu, Ng)');
-  api.evalCommand('sKS = Segment(Ko, So)');
-
-  // Style points
-  var pIds  = ['Mu','Pu','Na','So','Ko','Ng'];
-  var pCaps = ['Mumbai','Pune','Nashik','Solapur','Kolhapur','Nagpur'];
-  pIds.forEach(function(id, i) {
-    api.setPointSize(id, 7);
-    api.setColor(id, 50, 50, 50);
-    api.setLabelStyle(id, 3);
-    api.setCaption(id, pCaps[i]);
-    api.setLabelVisible(id, true);
-  });
-
-  // Style all edges grey
-  ['sMP','sMN','sPS','sPK','sNNg','sSNg','sPNg','sKS'].forEach(function(s) {
-    api.setColor(s, 160, 160, 160);
-    api.setLineThickness(s, 3);
-    api.setLabelVisible(s, false);
-  });
-
-  api.refreshViews();
-  // Show default shortest path (Mumbai->Nashik->Nagpur) on load
-  updateGgbPath(['Mumbai','Nashik','Nagpur']);
-}
-
-// City name -> GeoGebra point ID
-var GGB_PT = {
-  'Mumbai':'Mu','Pune':'Pu','Nashik':'Na',
-  'Solapur':'So','Kolhapur':'Ko','Nagpur':'Ng'
-};
-// Directed edge "From|To" -> GeoGebra segment ID
-var GGB_SEG = {
-  'Mumbai|Pune':'sMP',   'Pune|Mumbai':'sMP',
-  'Mumbai|Nashik':'sMN', 'Nashik|Mumbai':'sMN',
-  'Pune|Solapur':'sPS',  'Solapur|Pune':'sPS',
-  'Pune|Kolhapur':'sPK', 'Kolhapur|Pune':'sPK',
-  'Nashik|Nagpur':'sNNg','Nagpur|Nashik':'sNNg',
-  'Solapur|Nagpur':'sSNg','Nagpur|Solapur':'sSNg',
-  'Pune|Nagpur':'sPNg',  'Nagpur|Pune':'sPNg',
-  'Kolhapur|Solapur':'sKS','Solapur|Kolhapur':'sKS'
-};
-var ALL_SEGS = ['sMP','sMN','sPS','sPK','sNNg','sSNg','sPNg','sKS'];
-var ALL_PTS  = ['Mu','Pu','Na','So','Ko','Ng'];
-
-function updateGgbPath(path) {
-  var api = window.ggb1;
-  if (!api || typeof api.setColor !== 'function') return;
-  // Reset all to grey/dark
-  ALL_SEGS.forEach(function(s) { api.setColor(s,160,160,160); api.setLineThickness(s,3); });
-  ALL_PTS.forEach(function(p)  { api.setColor(p,50,50,50); });
-  if (!path || path.length < 2) { api.refreshViews(); return; }
-  // Highlight path nodes red
-  path.forEach(function(city) {
-    var gid = GGB_PT[city]; if (gid) api.setColor(gid, 200, 0, 0);
-  });
-  // Highlight path edges red
-  for (var i = 0; i < path.length - 1; i++) {
-    var seg = GGB_SEG[path[i]+'|'+path[i+1]];
-    if (seg) { api.setColor(seg, 200, 0, 0); api.setLineThickness(seg, 6); }
-  }
-  api.refreshViews();
-}
-
-var ggbApp1 = new GGBApplet({
-  appName: 'geometry', id: 'ggb1',
-  width: 800, height: 440,
-  showToolBar: false, showAlgebraInput: false, showMenuBar: false,
-  enableShiftDragZoom: true, showResetIcon: true, borderColor: '#dddddd',
-  appletOnLoad: function(api) { initGgb1(api); }
-}, true);
-
-window.addEventListener('load', function() {
-  ggbApp1.inject('ggb-container');
-  // Fallback poll for window.ggb1 global (some GeoGebra builds use this instead of arg)
-  var tries = 0;
-  var poll = setInterval(function() {
-    tries++;
-    if (window.ggb1 && typeof window.ggb1.evalCommand === 'function') {
-      clearInterval(poll);
-      initGgb1(window.ggb1);
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Study 1 - Optimal Route System | Roll No. 5</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    if (tries > 60) clearInterval(poll);
-  }, 500);
-});
-</script>
 
-<script>
-var gNodes = {}, gEdges = [], nodeIds = 0, shortestPath = [];
-var vizCanvas = document.getElementById('vizCanvas');
-var ctx = vizCanvas.getContext('2d');
+    body {
+      background: #fff;
+      color: #111;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
 
-function loadDefaults() {
-  var locs = ['Mumbai','Pune','Nashik','Solapur','Kolhapur','Nagpur'];
-  var coords = [[100,80],[260,200],[180,60],[340,280],[160,300],[420,80]];
-  locs.forEach(function(n,i) { addNodeRaw(n, coords[i][0], coords[i][1]); });
-  [['Mumbai','Pune',150],['Mumbai','Nashik',170],['Pune','Solapur',250],
-   ['Pune','Kolhapur',230],['Nashik','Nagpur',310],['Solapur','Nagpur',280],
-   ['Pune','Nagpur',390],['Kolhapur','Solapur',190]
-  ].forEach(function(e) { addEdgeRaw(e[0],e[1],e[2]); });
-  refreshSelects(); draw();
-}
-function addNodeRaw(n,x,y) { if (!gNodes[n]) gNodes[n]={x:x,y:y,id:nodeIds++}; }
-function addEdgeRaw(f,t,w) { if (!gEdges.find(function(e){return e.from===f&&e.to===t;})) gEdges.push({from:f,to:t,weight:w}); }
-function addNode() {
-  var name = document.getElementById('node-name').value.trim();
-  if (!name) return alert('Enter a location name.');
-  if (gNodes[name]) return alert('Node already exists.');
-  var cnt = Object.keys(gNodes).length, a = (cnt*2.5)%(2*Math.PI);
-  addNodeRaw(name, 230+130*Math.cos(a), 190+130*Math.sin(a));
-  document.getElementById('node-name').value = '';
-  refreshSelects(); draw();
-}
-function addEdge() {
-  var f=document.getElementById('edge-from').value, t=document.getElementById('edge-to').value;
-  var w=parseInt(document.getElementById('edge-weight').value);
-  if (!f||!t||f===t) return alert('Select two different nodes.');
-  if (!w||w<1) return alert('Enter a valid weight.');
-  addEdgeRaw(f,t,w); document.getElementById('edge-weight').value='';
-  renderEdgeList(); draw();
-}
-function removeEdge(i) { gEdges.splice(i,1); renderEdgeList(); draw(); }
-function resetGraph() {
-  gNodes={}; gEdges=[]; nodeIds=0; shortestPath=[];
-  document.getElementById('result').classList.remove('show');
-  document.getElementById('steps-body').innerHTML='<tr><td colspan="4" style="color:#aaa;text-align:center;padding:18px">Run the algorithm to see steps</td></tr>';
-  loadDefaults();
-}
-function refreshSelects() {
-  ['edge-from','edge-to','src','dst'].forEach(function(id) {
-    var s=document.getElementById(id), pv=s.value;
-    s.innerHTML=Object.keys(gNodes).map(function(n){return '<option value="'+n+'">'+n+'</option>';}).join('');
-    if (gNodes[pv]) s.value=pv;
-  });
-  document.getElementById('src').value='Mumbai';
-  document.getElementById('dst').value='Nagpur';
-  renderEdgeList();
-}
-function renderEdgeList() {
-  document.getElementById('edge-list').innerHTML=gEdges.map(function(e,i){
-    return '<div class="edge-item"><span>'+e.from+' &rarr; '+e.to+'</span><span style="color:#555">'+e.weight+' min</span><button onclick="removeEdge('+i+')">x</button></div>';
-  }).join('')||'<p style="color:#aaa;font-size:12px;padding:6px">No edges added</p>';
-}
-function runDijkstra() {
-  var src=document.getElementById('src').value, dst=document.getElementById('dst').value;
-  if (!src||!dst) return alert('Select source and destination.');
-  if (src===dst) return alert('Source and destination are the same.');
-  var nms=Object.keys(gNodes), dist={}, prev={}, visited=new Set(), steps=[];
-  nms.forEach(function(n){dist[n]=Infinity;prev[n]=null;}); dist[src]=0;
-  var pq=[[0,src]];
-  while(pq.length){
-    pq.sort(function(a,b){return a[0]-b[0];});
-    var cur=pq.shift(), d=cur[0], u=cur[1];
-    if(visited.has(u)) continue; visited.add(u);
-    var upd=[];
-    gEdges.filter(function(e){return e.from===u;}).forEach(function(e){
-      var nd=d+e.weight; if(nd<dist[e.to]){dist[e.to]=nd;prev[e.to]=u;pq.push([nd,e.to]);upd.push(e.to+': '+nd);}
+    header {
+      background: #111;
+      color: #fff;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .badge {
+      background: #fff;
+      color: #111;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 2px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    header h1 {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    header p {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 2px;
+    }
+
+    .meta {
+      margin-left: auto;
+      text-align: right;
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 18px;
+    }
+
+    .card h2 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #333;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 8px;
+    }
+
+    label {
+      font-size: 12px;
+      color: #555;
+      display: block;
+      margin-bottom: 4px;
+      margin-top: 11px;
+    }
+
+    select,
+    input[type=text],
+    input[type=number] {
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      color: #111;
+      background: #fff;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: #111;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 9px;
+      background: #111;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #333;
+    }
+
+    button.secondary {
+      background: #fff;
+      color: #111;
+      border: 1px solid #ccc;
+      font-weight: 400;
+    }
+
+    button.secondary:hover {
+      border-color: #111;
+      background: #f5f5f5;
+    }
+
+    #vizCanvas {
+      width: 100%;
+      border-radius: 4px;
+      border: 1px solid #eee;
+      display: block;
+      background: #fafafa;
+    }
+
+    #result {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 13px;
+      display: none;
+      background: #f9f9f9;
+    }
+
+    #result.show {
+      display: block;
+    }
+
+    #result .path {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .edge-list {
+      max-height: 150px;
+      overflow-y: auto;
+      margin-top: 6px;
+    }
+
+    .edge-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 4px 6px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .edge-item button {
+      width: auto;
+      margin: 0;
+      padding: 1px 7px;
+      font-size: 11px;
+      background: #fff;
+      color: #c00;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+    }
+
+    .theory p {
+      font-size: 12px;
+      color: #555;
+      line-height: 1.7;
+      margin-bottom: 8px;
+    }
+
+    .theory code {
+      background: #f0f0f0;
+      padding: 1px 5px;
+      border-radius: 2px;
+      font-size: 11px;
+    }
+
+    #steps {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    #steps th {
+      background: #f0f0f0;
+      padding: 7px 10px;
+      text-align: left;
+      color: #555;
+      border: 1px solid #ddd;
+    }
+
+    #steps td {
+      padding: 6px 10px;
+      border: 1px solid #eee;
+    }
+
+    #steps tr.highlight td {
+      background: #f0f0f0;
+      font-weight: 600;
+    }
+
+    #ggb-container {
+      width: 100%;
+      height: 440px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #ddd;
+      background: #f8f8f8;
+      position: relative;
+    }
+
+    #ggb-status {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: #999;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 4px 12px;
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #666;
+      font-size: 13px;
+      text-decoration: none;
+      margin-bottom: 18px;
+    }
+
+    .nav-back:hover {
+      color: #111;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #eee;
+      margin: 14px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+        <span class="badge">Q1 (a)</span>
+        <h1>Optimal Route System - Shortest Path</h1>
+      </div>
+      <p>Discrete Mathematics - PCC-203-COM &nbsp;|&nbsp; Dijkstra's Algorithm</p>
+    </div>
+    <div class="meta"><strong style="color:#fff">Aditya Rana</strong> &nbsp;|&nbsp; Roll No. <strong
+        style="color:#fff">5</strong><br>Div. B &nbsp;|&nbsp; S.E. Comp Engg</div>
+  </header>
+
+  <div class="container">
+    <a href="index.html" class="nav-back">&larr; Back to Index</a>
+
+    <div class="card" style="margin-bottom:20px">
+      <h2>Problem Statement</h2>
+      <p style="font-size:13px;color:#555;line-height:1.7">Design an optimal route system to minimize travel time
+        between locations. Given a weighted directed graph representing a city road network, find the shortest path
+        between any two locations using <strong>Dijkstra's Algorithm</strong>. Applications include GPS navigation,
+        logistics, and urban planning.</p>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>Graph Builder</h2>
+          <label>Add Node (Location Name)</label>
+          <div style="display:flex;gap:7px">
+            <input id="node-name" type="text" placeholder="e.g. Mumbai" style="flex:1">
+            <button onclick="addNode()" style="width:auto;padding:8px 13px;margin-top:0">+</button>
+          </div>
+          <label>Add Edge</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+            <select id="edge-from"></select>
+            <select id="edge-to"></select>
+          </div>
+          <input id="edge-weight" type="number" placeholder="Travel time (minutes)" min="1" style="margin-top:7px">
+          <button onclick="addEdge()" class="secondary">Add Edge</button>
+          <div class="edge-list" id="edge-list" style="margin-top:8px"></div>
+          <hr>
+          <label>Find Shortest Path From</label>
+          <select id="src"></select>
+          <label>To</label>
+          <select id="dst"></select>
+          <button onclick="runDijkstra()">Run Dijkstra's Algorithm</button>
+          <button onclick="resetGraph()" class="secondary" style="margin-top:7px">Reset Graph</button>
+          <div id="result"></div>
+        </div>
+        <div class="card theory" style="margin-top:16px">
+          <h2>Algorithm Overview</h2>
+          <p>Dijkstra's algorithm finds the shortest path in a weighted graph with non-negative edge weights.</p>
+          <p><strong>Steps:</strong><br>1. Initialize: <code>dist[src]=0</code>, all others &infin;<br>2. Use a priority
+            queue (min-heap)<br>3. Relax: <code>dist[v] = min(dist[v], dist[u]+w)</code><br>4. Repeat until destination
+            reached</p>
+          <p><strong>Time Complexity:</strong> <code>O((V + E) log V)</code></p>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="padding:14px">
+          <h2>Graph Visualization</h2>
+          <canvas id="vizCanvas" height="370"></canvas>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Algorithm Steps</h2>
+          <div style="overflow-x:auto">
+            <table id="steps">
+              <thead>
+                <tr>
+                  <th>Step</th>
+                  <th>Current Node</th>
+                  <th>Visited</th>
+                  <th>Distance Updates</th>
+                </tr>
+              </thead>
+              <tbody id="steps-body">
+                <tr>
+                  <td colspan="4" style="color:#aaa;text-align:center;padding:18px">Run the algorithm to see steps</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2>GeoGebra Interactive Applet - Weighted Graph &amp; Shortest Path</h2>
+      <p style="font-size:12px;color:#777;margin-bottom:12px">Interactive weighted graph in GeoGebra. Nodes = cities,
+        edges = roads with travel times. <strong>Run Dijkstra's Algorithm above</strong> &mdash; the red path updates
+        automatically to show the computed shortest route. Drag nodes to rearrange.</p>
+      <div id="ggb-container">
+        <div id="ggb-status">Loading GeoGebra...</div>
+      </div>
+      <p style="font-size:11px;color:#999;margin-top:8px">GeoGebra Geometry applet - programmatically constructed
+        weighted graph. No external material required.</p>
+    </div>
+  </div>
+
+  <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+  <script>
+    var ggb1Done = false;
+
+    function initGgb1(api) {
+      if (ggb1Done || !api || typeof api.evalCommand !== 'function') return;
+      ggb1Done = true;
+      var statusEl = document.getElementById('ggb-status');
+      if (statusEl) statusEl.style.display = 'none';
+
+      // Set coordinate system to show our graph (coords range 1-7 x, 1-8 y)
+      api.setCoordSystem(-0.5, 8.5, -0.5, 9.5);
+      api.setAxesVisible(false, false);
+      api.setGridVisible(false);
+
+      // Create points individually (most reliable)
+      var ok = true;
+      ok &= api.evalCommand('Mu = (1, 4)');
+      ok &= api.evalCommand('Pu = (4, 6)');
+      ok &= api.evalCommand('Na = (3, 8)');
+      ok &= api.evalCommand('So = (6, 3)');
+      ok &= api.evalCommand('Ko = (2, 1)');
+      ok &= api.evalCommand('Ng = (7, 7)');
+
+      // Create segments
+      api.evalCommand('sMP = Segment(Mu, Pu)');
+      api.evalCommand('sMN = Segment(Mu, Na)');
+      api.evalCommand('sPS = Segment(Pu, So)');
+      api.evalCommand('sPK = Segment(Pu, Ko)');
+      api.evalCommand('sNNg = Segment(Na, Ng)');
+      api.evalCommand('sSNg = Segment(So, Ng)');
+      api.evalCommand('sPNg = Segment(Pu, Ng)');
+      api.evalCommand('sKS = Segment(Ko, So)');
+
+      // Style points
+      var pIds = ['Mu', 'Pu', 'Na', 'So', 'Ko', 'Ng'];
+      var pCaps = ['Mumbai', 'Pune', 'Nashik', 'Solapur', 'Kolhapur', 'Nagpur'];
+      pIds.forEach(function (id, i) {
+        api.setPointSize(id, 7);
+        api.setColor(id, 50, 50, 50);
+        api.setLabelStyle(id, 3);
+        api.setCaption(id, pCaps[i]);
+        api.setLabelVisible(id, true);
+      });
+
+      // Style all edges grey
+      ['sMP', 'sMN', 'sPS', 'sPK', 'sNNg', 'sSNg', 'sPNg', 'sKS'].forEach(function (s) {
+        api.setColor(s, 160, 160, 160);
+        api.setLineThickness(s, 3);
+        api.setLabelVisible(s, false);
+      });
+
+      api.refreshViews();
+      // Show default shortest path (Mumbai->Nashik->Nagpur) on load
+      updateGgbPath(['Mumbai', 'Nashik', 'Nagpur']);
+    }
+
+    // City name -> GeoGebra point ID
+    var GGB_PT = {
+      'Mumbai': 'Mu', 'Pune': 'Pu', 'Nashik': 'Na',
+      'Solapur': 'So', 'Kolhapur': 'Ko', 'Nagpur': 'Ng'
+    };
+    // Directed edge "From|To" -> GeoGebra segment ID
+    var GGB_SEG = {
+      'Mumbai|Pune': 'sMP', 'Pune|Mumbai': 'sMP',
+      'Mumbai|Nashik': 'sMN', 'Nashik|Mumbai': 'sMN',
+      'Pune|Solapur': 'sPS', 'Solapur|Pune': 'sPS',
+      'Pune|Kolhapur': 'sPK', 'Kolhapur|Pune': 'sPK',
+      'Nashik|Nagpur': 'sNNg', 'Nagpur|Nashik': 'sNNg',
+      'Solapur|Nagpur': 'sSNg', 'Nagpur|Solapur': 'sSNg',
+      'Pune|Nagpur': 'sPNg', 'Nagpur|Pune': 'sPNg',
+      'Kolhapur|Solapur': 'sKS', 'Solapur|Kolhapur': 'sKS'
+    };
+    var ALL_SEGS = ['sMP', 'sMN', 'sPS', 'sPK', 'sNNg', 'sSNg', 'sPNg', 'sKS'];
+    var ALL_PTS = ['Mu', 'Pu', 'Na', 'So', 'Ko', 'Ng'];
+
+    function updateGgbPath(path) {
+      var api = window.ggb1;
+      if (!api || typeof api.setColor !== 'function') return;
+      // Reset all to grey/dark
+      ALL_SEGS.forEach(function (s) { api.setColor(s, 160, 160, 160); api.setLineThickness(s, 3); });
+      ALL_PTS.forEach(function (p) { api.setColor(p, 50, 50, 50); });
+      if (!path || path.length < 2) { api.refreshViews(); return; }
+      // Highlight path nodes red
+      path.forEach(function (city) {
+        var gid = GGB_PT[city]; if (gid) api.setColor(gid, 200, 0, 0);
+      });
+      // Highlight path edges red
+      for (var i = 0; i < path.length - 1; i++) {
+        var seg = GGB_SEG[path[i] + '|' + path[i + 1]];
+        if (seg) { api.setColor(seg, 200, 0, 0); api.setLineThickness(seg, 6); }
+      }
+      api.refreshViews();
+    }
+
+    var ggbApp1 = new GGBApplet({
+      appName: 'geometry', id: 'ggb1',
+      width: 800, height: 440,
+      showToolBar: false, showAlgebraInput: false, showMenuBar: false,
+      enableShiftDragZoom: true, showResetIcon: true, borderColor: '#dddddd',
+      appletOnLoad: function (api) { initGgb1(api); }
+    }, true);
+
+    window.addEventListener('load', function () {
+      ggbApp1.inject('ggb-container');
+      // Fallback poll for window.ggb1 global (some GeoGebra builds use this instead of arg)
+      var tries = 0;
+      var poll = setInterval(function () {
+        tries++;
+        if (window.ggb1 && typeof window.ggb1.evalCommand === 'function') {
+          clearInterval(poll);
+          initGgb1(window.ggb1);
+        }
+        if (tries > 60) clearInterval(poll);
+      }, 500);
     });
-    steps.push({step:visited.size,current:u,visited:[...visited].join(', '),updates:upd.join(' | ')||'--'});
-    if(u===dst) break;
-  }
-  var path=[], c=dst; while(c){path.unshift(c);c=prev[c];}
-  shortestPath=(path[0]===src)?path:[];
-  var rd=document.getElementById('result');
-  if(!shortestPath.length||dist[dst]===Infinity){
-    rd.innerHTML='<div style="color:#c00">No path found from <b>'+src+'</b> to <b>'+dst+'</b></div>';
-  } else {
-    rd.innerHTML='<div class="path">Path: '+shortestPath.join(' &rarr; ')+'</div><div>Shortest Distance: <strong>'+dist[dst]+' minutes</strong></div>';
-  }
-  rd.classList.add('show');
-  document.getElementById('steps-body').innerHTML=steps.map(function(s){
-    return '<tr class="'+(s.current===dst?'highlight':'')+'"><td>'+s.step+'</td><td><strong>'+s.current+'</strong></td><td style="color:#888;font-size:11px">'+s.visited+'</td><td>'+s.updates+'</td></tr>';
-  }).join('');
-  draw(shortestPath);
-  // Sync GeoGebra applet with computed path
-  updateGgbPath(shortestPath);
-}
-function draw(path) {
-  path=path||[];
-  var W=vizCanvas.width, H=vizCanvas.height;
-  ctx.clearRect(0,0,W,H);
-  var nms=Object.keys(gNodes); if(!nms.length) return;
-  var xs=nms.map(function(n){return gNodes[n].x;}), ys=nms.map(function(n){return gNodes[n].y;});
-  var minX=Math.min.apply(null,xs), maxX=Math.max.apply(null,xs);
-  var minY=Math.min.apply(null,ys), maxY=Math.max.apply(null,ys);
-  var pad=55, sc=Math.min((W-pad*2)/(maxX-minX||1),(H-pad*2)/(maxY-minY||1));
-  var oX=pad+((W-pad*2)-(maxX-minX)*sc)/2, oY=pad+((H-pad*2)-(maxY-minY)*sc)/2;
-  function px(n){return oX+(gNodes[n].x-minX)*sc;} function py(n){return oY+(gNodes[n].y-minY)*sc;}
-  gEdges.forEach(function(e) {
-    var ip=path.length>1&&path.some(function(p,i){return i<path.length-1&&p===e.from&&path[i+1]===e.to;});
-    var ax=px(e.to),ay=py(e.to),bx=px(e.from),by=py(e.from);
-    ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(ax,ay);
-    ctx.strokeStyle=ip?'#111':'#ccc'; ctx.lineWidth=ip?2.5:1.5; ctx.stroke();
-    var ang=Math.atan2(ay-by,ax-bx), r=16;
-    ctx.beginPath();
-    ctx.moveTo(ax-r*Math.cos(ang),ay-r*Math.sin(ang));
-    ctx.lineTo(ax-r*Math.cos(ang)-7*Math.cos(ang-.4),ay-r*Math.sin(ang)-7*Math.sin(ang-.4));
-    ctx.lineTo(ax-r*Math.cos(ang)-7*Math.cos(ang+.4),ay-r*Math.sin(ang)-7*Math.sin(ang+.4));
-    ctx.closePath(); ctx.fillStyle=ip?'#111':'#bbb'; ctx.fill();
-    ctx.fillStyle=ip?'#111':'#999'; ctx.font='11px Segoe UI'; ctx.textAlign='center';
-    ctx.fillText(e.weight,(px(e.from)+px(e.to))/2+4,(py(e.from)+py(e.to))/2-6);
-  });
-  nms.forEach(function(n) {
-    var x=px(n),y=py(n),ip=path.includes(n);
-    ctx.beginPath(); ctx.arc(x,y,15,0,Math.PI*2);
-    ctx.fillStyle=path[0]===n?'#111':path[path.length-1]===n?'#555':ip?'#333':'#fff'; ctx.fill();
-    ctx.strokeStyle='#111'; ctx.lineWidth=ip?2.5:1.5; ctx.stroke();
-    ctx.fillStyle=ip?'#fff':'#111'; ctx.font='bold 9px Segoe UI'; ctx.textAlign='center';
-    ctx.fillText(n.slice(0,3),x,y+3);
-  });
-}
-function resizeCanvas(){vizCanvas.width=vizCanvas.offsetWidth;vizCanvas.height=370;draw(shortestPath);}
-window.addEventListener('resize',resizeCanvas);
-window.addEventListener('load',function(){loadDefaults();setTimeout(resizeCanvas,100);});
-</script>
+  </script>
+
+  <script>
+    var gNodes = {}, gEdges = [], nodeIds = 0, shortestPath = [];
+    var vizCanvas = document.getElementById('vizCanvas');
+    var ctx = vizCanvas.getContext('2d');
+
+    function loadDefaults() {
+      var locs = ['Mumbai', 'Pune', 'Nashik', 'Solapur', 'Kolhapur', 'Nagpur'];
+      var coords = [[100, 80], [260, 200], [180, 60], [340, 280], [160, 300], [420, 80]];
+      locs.forEach(function (n, i) { addNodeRaw(n, coords[i][0], coords[i][1]); });
+      [['Mumbai', 'Pune', 150], ['Mumbai', 'Nashik', 170], ['Pune', 'Solapur', 250],
+      ['Pune', 'Kolhapur', 230], ['Nashik', 'Nagpur', 310], ['Solapur', 'Nagpur', 280],
+      ['Pune', 'Nagpur', 390], ['Kolhapur', 'Solapur', 190]
+      ].forEach(function (e) { addEdgeRaw(e[0], e[1], e[2]); });
+      refreshSelects(); draw();
+    }
+    function addNodeRaw(n, x, y) { if (!gNodes[n]) gNodes[n] = { x: x, y: y, id: nodeIds++ }; }
+    function addEdgeRaw(f, t, w) { if (!gEdges.find(function (e) { return e.from === f && e.to === t; })) gEdges.push({ from: f, to: t, weight: w }); }
+    function addNode() {
+      var name = document.getElementById('node-name').value.trim();
+      if (!name) return alert('Enter a location name.');
+      if (gNodes[name]) return alert('Node already exists.');
+      var cnt = Object.keys(gNodes).length, a = (cnt * 2.5) % (2 * Math.PI);
+      addNodeRaw(name, 230 + 130 * Math.cos(a), 190 + 130 * Math.sin(a));
+      document.getElementById('node-name').value = '';
+      refreshSelects(); draw();
+    }
+    function addEdge() {
+      var f = document.getElementById('edge-from').value, t = document.getElementById('edge-to').value;
+      var w = parseInt(document.getElementById('edge-weight').value);
+      if (!f || !t || f === t) return alert('Select two different nodes.');
+      if (!w || w < 1) return alert('Enter a valid weight.');
+      addEdgeRaw(f, t, w); document.getElementById('edge-weight').value = '';
+      renderEdgeList(); draw();
+    }
+    function removeEdge(i) { gEdges.splice(i, 1); renderEdgeList(); draw(); }
+    function resetGraph() {
+      gNodes = {}; gEdges = []; nodeIds = 0; shortestPath = [];
+      document.getElementById('result').classList.remove('show');
+      document.getElementById('steps-body').innerHTML = '<tr><td colspan="4" style="color:#aaa;text-align:center;padding:18px">Run the algorithm to see steps</td></tr>';
+      loadDefaults();
+    }
+    function refreshSelects() {
+      ['edge-from', 'edge-to', 'src', 'dst'].forEach(function (id) {
+        var s = document.getElementById(id), pv = s.value;
+        s.innerHTML = Object.keys(gNodes).map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('');
+        if (gNodes[pv]) s.value = pv;
+      });
+      document.getElementById('src').value = 'Mumbai';
+      document.getElementById('dst').value = 'Nagpur';
+      renderEdgeList();
+    }
+    function renderEdgeList() {
+      document.getElementById('edge-list').innerHTML = gEdges.map(function (e, i) {
+        return '<div class="edge-item"><span>' + e.from + ' &rarr; ' + e.to + '</span><span style="color:#555">' + e.weight + ' min</span><button onclick="removeEdge(' + i + ')">x</button></div>';
+      }).join('') || '<p style="color:#aaa;font-size:12px;padding:6px">No edges added</p>';
+    }
+    function runDijkstra() {
+      var src = document.getElementById('src').value, dst = document.getElementById('dst').value;
+      if (!src || !dst) return alert('Select source and destination.');
+      if (src === dst) return alert('Source and destination are the same.');
+      var nms = Object.keys(gNodes), dist = {}, prev = {}, visited = new Set(), steps = [];
+      nms.forEach(function (n) { dist[n] = Infinity; prev[n] = null; }); dist[src] = 0;
+      var pq = [[0, src]];
+      while (pq.length) {
+        pq.sort(function (a, b) { return a[0] - b[0]; });
+        var cur = pq.shift(), d = cur[0], u = cur[1];
+        if (visited.has(u)) continue; visited.add(u);
+        var upd = [];
+        gEdges.filter(function (e) { return e.from === u; }).forEach(function (e) {
+          var nd = d + e.weight; if (nd < dist[e.to]) { dist[e.to] = nd; prev[e.to] = u; pq.push([nd, e.to]); upd.push(e.to + ': ' + nd); }
+        });
+        steps.push({ step: visited.size, current: u, visited: [...visited].join(', '), updates: upd.join(' | ') || '--' });
+        if (u === dst) break;
+      }
+      var path = [], c = dst; while (c) { path.unshift(c); c = prev[c]; }
+      shortestPath = (path[0] === src) ? path : [];
+      var rd = document.getElementById('result');
+      if (!shortestPath.length || dist[dst] === Infinity) {
+        rd.innerHTML = '<div style="color:#c00">No path found from <b>' + src + '</b> to <b>' + dst + '</b></div>';
+      } else {
+        rd.innerHTML = '<div class="path">Path: ' + shortestPath.join(' &rarr; ') + '</div><div>Shortest Distance: <strong>' + dist[dst] + ' minutes</strong></div>';
+      }
+      rd.classList.add('show');
+      document.getElementById('steps-body').innerHTML = steps.map(function (s) {
+        return '<tr class="' + (s.current === dst ? 'highlight' : '') + '"><td>' + s.step + '</td><td><strong>' + s.current + '</strong></td><td style="color:#888;font-size:11px">' + s.visited + '</td><td>' + s.updates + '</td></tr>';
+      }).join('');
+      draw(shortestPath);
+      // Sync GeoGebra applet with computed path
+      updateGgbPath(shortestPath);
+    }
+    function draw(path) {
+      path = path || [];
+      var W = vizCanvas.width, H = vizCanvas.height;
+      ctx.clearRect(0, 0, W, H);
+      var nms = Object.keys(gNodes); if (!nms.length) return;
+      var xs = nms.map(function (n) { return gNodes[n].x; }), ys = nms.map(function (n) { return gNodes[n].y; });
+      var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+      var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+      var pad = 55, sc = Math.min((W - pad * 2) / (maxX - minX || 1), (H - pad * 2) / (maxY - minY || 1));
+      var oX = pad + ((W - pad * 2) - (maxX - minX) * sc) / 2, oY = pad + ((H - pad * 2) - (maxY - minY) * sc) / 2;
+      function px(n) { return oX + (gNodes[n].x - minX) * sc; } function py(n) { return oY + (gNodes[n].y - minY) * sc; }
+      gEdges.forEach(function (e) {
+        var ip = path.length > 1 && path.some(function (p, i) { return i < path.length - 1 && p === e.from && path[i + 1] === e.to; });
+        var ax = px(e.to), ay = py(e.to), bx = px(e.from), by = py(e.from);
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ax, ay);
+        ctx.strokeStyle = ip ? '#111' : '#ccc'; ctx.lineWidth = ip ? 2.5 : 1.5; ctx.stroke();
+        var ang = Math.atan2(ay - by, ax - bx), r = 16;
+        ctx.beginPath();
+        ctx.moveTo(ax - r * Math.cos(ang), ay - r * Math.sin(ang));
+        ctx.lineTo(ax - r * Math.cos(ang) - 7 * Math.cos(ang - .4), ay - r * Math.sin(ang) - 7 * Math.sin(ang - .4));
+        ctx.lineTo(ax - r * Math.cos(ang) - 7 * Math.cos(ang + .4), ay - r * Math.sin(ang) - 7 * Math.sin(ang + .4));
+        ctx.closePath(); ctx.fillStyle = ip ? '#111' : '#bbb'; ctx.fill();
+        ctx.fillStyle = ip ? '#111' : '#999'; ctx.font = '11px Segoe UI'; ctx.textAlign = 'center';
+        ctx.fillText(e.weight, (px(e.from) + px(e.to)) / 2 + 4, (py(e.from) + py(e.to)) / 2 - 6);
+      });
+      nms.forEach(function (n) {
+        var x = px(n), y = py(n), ip = path.includes(n);
+        ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2);
+        ctx.fillStyle = path[0] === n ? '#111' : path[path.length - 1] === n ? '#555' : ip ? '#333' : '#fff'; ctx.fill();
+        ctx.strokeStyle = '#111'; ctx.lineWidth = ip ? 2.5 : 1.5; ctx.stroke();
+        ctx.fillStyle = ip ? '#fff' : '#111'; ctx.font = 'bold 9px Segoe UI'; ctx.textAlign = 'center';
+        ctx.fillText(n.slice(0, 3), x, y + 3);
+      });
+    }
+    function resizeCanvas() { vizCanvas.width = vizCanvas.offsetWidth; vizCanvas.height = 370; draw(shortestPath); }
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', function () { loadDefaults(); setTimeout(resizeCanvas, 100); });
+  </script>
 </body>
+
 </html>
